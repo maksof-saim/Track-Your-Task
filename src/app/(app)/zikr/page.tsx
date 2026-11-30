@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { todayISO, formatDisplayDate } from "@/lib/prayerMeta";
+import { formatDisplayDate } from "@/lib/prayerMeta";
+import { useToday, useTodayDate } from "@/lib/today";
 import { AZKAAR_TARGET_ITEMS } from "@/lib/checklistMeta";
 import { isFutureDate, getPreviousDay, getNextDay } from "@/lib/dateUtils";
 import { useI18n } from "@/lib/i18n/client";
@@ -40,7 +41,8 @@ function parseDraft(draft: Draft): { mode: ZikrMode; count: number } | null {
 
 export default function ZikrPage() {
   const { t, locale } = useI18n();
-  const [date, setDate] = useState(todayISO());
+  const today = useToday();
+  const [date, setDate] = useTodayDate();
   const [entries, setEntries] = useState<ZikrEntry[]>([]);
   const [customZikrs, setCustomZikrs] = useState<CustomZikr[]>([]);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
@@ -300,7 +302,7 @@ export default function ZikrPage() {
                 {t.common.previous}
               </button>
               <button
-                onClick={() => handleDateChange(todayISO())}
+                onClick={() => handleDateChange(today)}
                 className="rounded-lg border border-border bg-surface px-3 py-2 text-sm hover:border-primary-300 transition-colors"
               >
                 {t.common.today}

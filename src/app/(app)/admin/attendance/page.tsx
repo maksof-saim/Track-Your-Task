@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { todayISO } from "@/lib/prayerMeta";
+import { useToday } from "@/lib/today";
 import {
   getPreviousClassDay,
   getNextClassDay,
@@ -34,7 +34,17 @@ type AbsentModalState = {
 export default function AttendancePage() {
   const router = useRouter();
   const { t, locale } = useI18n();
-  const [date, setDate] = useState(getNearestClassDay(todayISO()));
+  const today = useToday();
+  const [date, setDateState] = useState(getNearestClassDay(today));
+  // Seed from the server date, then follow the local date unless the admin picked one.
+  const datePicked = useRef(false);
+  useEffect(() => {
+    if (!datePicked.current) setDateState(getNearestClassDay(today));
+  }, [today]);
+  const setDate = (next: string) => {
+    datePicked.current = true;
+    setDateState(next);
+  };
   const [users, setUsers] = useState<UserWithAttendance[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -68,7 +78,7 @@ export default function AttendancePage() {
   }
 
   function goToToday() {
-    setDate(getNearestClassDay(todayISO()));
+    setDate(getNearestClassDay(today));
   }
 
   function openAbsentModal(userId: string, userName: string) {

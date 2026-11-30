@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { PRAYERS, STATUSES, todayISO } from "@/lib/prayerMeta";
+import { PRAYERS, STATUSES } from "@/lib/prayerMeta";
+import { useToday } from "@/lib/today";
 import { getPreviousDay, getNextDay, formatDisplayDate } from "@/lib/dateUtils";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -38,9 +39,19 @@ export default function AdminUserDetailPage() {
   const searchParams = useSearchParams();
   const { t, locale } = useI18n();
   const userId = searchParams.get("userId");
-  const initialDate = searchParams.get("date") || todayISO();
+  const paramDate = searchParams.get("date");
+  const today = useToday();
 
-  const [date, setDate] = useState(initialDate);
+  const [date, setDateState] = useState(paramDate || today);
+  // Seed from the server date, then follow the local date unless a date was chosen.
+  const datePicked = useRef(paramDate !== null);
+  useEffect(() => {
+    if (!datePicked.current) setDateState(today);
+  }, [today]);
+  const setDate = (next: string) => {
+    datePicked.current = true;
+    setDateState(next);
+  };
   const [detail, setDetail] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +94,7 @@ export default function AdminUserDetailPage() {
   }
 
   function goToToday() {
-    setDate(todayISO());
+    setDate(today);
   }
 
   const itemLabel = (map: Record<string, { label: string }>, key: string) =>
@@ -105,7 +116,7 @@ export default function AdminUserDetailPage() {
             {userId && (
               <button
                 onClick={() => {
-                  setDate(todayISO());
+                  setDate(today);
                   setError(null);
                 }}
                 className="rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600"
