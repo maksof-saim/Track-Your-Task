@@ -20,14 +20,22 @@ export const authConfig = {
           if (user.id) {
             const record = await prisma.user.findUnique({
               where: { id: user.id },
-              select: { id: true, email: true, sessionVersion: true, role: true, locale: true },
+              select: {
+                id: true,
+                email: true,
+                emailVerified: true,
+                sessionVersion: true,
+                role: true,
+                locale: true,
+              },
             });
             if (record) {
               let role = record.role;
-              // Google has already proved the person controls this inbox, so the
-              // configured admin address can be trusted here. A password sign-up
-              // still has to prove it by opening the verification email first.
-              if (account?.provider === "google" && role !== "ADMIN" && isAdminEmail(record.email)) {
+              // The configured admin address is trusted once its owner has proved
+              // control of the inbox, either by verifying the address or by signing
+              // in with Google. A password sign-up alone is never enough.
+              const provedInbox = Boolean(record.emailVerified) || account?.provider === "google";
+              if (provedInbox && role !== "ADMIN" && isAdminEmail(record.email)) {
                 await prisma.user.update({ where: { id: record.id }, data: { role: "ADMIN" } });
                 role = "ADMIN";
               }
@@ -51,7 +59,14 @@ export const authConfig = {
         const record = token.id
           ? await prisma.user.findUnique({
               where: { id: token.id as string },
-              select: { sessionVersion: true, role: true, locale: true },
+              select: {
+                id: true,
+                email: true,
+                emailVerified: true,
+                sessionVersion: true,
+                role: true,
+                locale: true,
+              },
             })
           : null;
 
@@ -63,7 +78,14 @@ export const authConfig = {
         if (record.sessionVersion !== tokenVersion) return null;
 
         token.sv = tokenVersion;
-        token.role = record.role;
+        // Accounts that verified this address before the role rule existed become
+        // administrators here, so an existing owner account repairs itself.
+        if (record.emailVerified && record.role !== "ADMIN" && isAdminEmail(record.email)) {
+          await prisma.user.update({ where: { id: record.id }, data: { role: "ADMIN" } });
+          token.role = "ADMIN";
+        } else {
+          token.role = record.role;
+        }
         token.locale = record.locale;
         token.checkedAt = now;
       } catch (error) {
