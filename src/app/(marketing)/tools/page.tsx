@@ -4,21 +4,30 @@ import SiteShell from "@/components/SiteShell";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
+import { localeAlternates } from "@/lib/seo";
+import { localePath } from "@/lib/i18n/config";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { absolute: `Tasbeeh Counter and Qaza Calculator – ${SITE_NAME}` },
-  description:
-    "Simple online tools for your daily worship: a digital tasbeeh counter and a Qaza prayer calculator. No sign-up needed.",
-  alternates: { canonical: "/tools" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { absolute: `Tasbeeh Counter and Qaza Calculator – ${SITE_NAME}` },
+    description:
+      "Simple online tools for your daily worship: a digital tasbeeh counter and a Qaza prayer calculator. No sign-up needed.",
+    alternates: await localeAlternates("/tools"),
+  };
+}
 
 export default async function ToolsPage() {
-  const t = getDictionary(await getLocale()).public.tools;
+  const locale = await getLocale();
+  const t = getDictionary(locale).public.tools;
 
   const tools = [
-    { href: "/tools/tasbeeh", title: t.tasbeehTitle, text: t.tasbeehText },
-    { href: "/tools/qaza-calculator", title: t.qazaTitle, text: t.qazaText },
+    { href: localePath(locale, "/tools/tasbeeh"), title: t.tasbeehTitle, text: t.tasbeehText },
+    {
+      href: localePath(locale, "/tools/qaza-calculator"),
+      title: t.qazaTitle,
+      text: t.qazaText,
+    },
   ];
 
   return (

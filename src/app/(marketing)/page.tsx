@@ -5,25 +5,29 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import LocaleSwitch from "@/components/LocaleSwitch";
+import { localeAlternates } from "@/lib/seo";
+import { localePath } from "@/lib/i18n/config";
 
 const TITLE = "Track Your Amaal – Salah, Dhikr & Quran Habit Tracker";
 const DESCRIPTION =
   "Track your daily salah (jamaat, individual or qaza), dhikr, Quran reading and self-accountability in one simple tracker. Start in a minute.";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: TITLE,
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { absolute: TITLE },
     description: DESCRIPTION,
-    url: "/",
-    siteName: "Track Your Amaal",
-    type: "website",
-  },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+    alternates: await localeAlternates("/"),
+    openGraph: {
+      title: TITLE,
+      description: DESCRIPTION,
+      url: "/",
+      siteName: "Track Your Amaal",
+      type: "website",
+    },
+    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0b5d4b",
@@ -32,21 +36,25 @@ export const viewport: Viewport = {
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8963e] focus-visible:ring-offset-2";
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Track Your Amaal",
-  url: SITE_URL,
-  description: DESCRIPTION,
-  applicationCategory: "LifestyleApplication",
-  operatingSystem: "Any",
-  browserRequirements: "Requires a modern web browser",
-  inLanguage: "en",
-};
+function buildJsonLd(locale: string, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Track Your Amaal",
+    url,
+    description: DESCRIPTION,
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires a modern web browser",
+    inLanguage: locale,
+  };
+}
 
 export default async function LandingPage() {
   const locale = await getLocale();
   const t = getDictionary(locale).public;
+  const lp = (path: string) => localePath(locale, path);
+  const jsonLd = buildJsonLd(locale, `${SITE_URL}${lp("/")}`);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#f6f3ea] pb-24 text-[#23302c] sm:pb-0">
@@ -57,7 +65,7 @@ export default async function LandingPage() {
       <header className="sticky top-0 z-30 bg-[#0b5d4b] shadow-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:py-3">
           <Link
-            href="/"
+            href={lp("/")}
             aria-label={t.shell.homeAria(SITE_NAME)}
             className={`flex min-w-0 items-center gap-2 rounded-md ${focusRing}`}
           >
@@ -165,14 +173,14 @@ export default async function LandingPage() {
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Link
-              href="/tools/tasbeeh"
+              href={lp("/tools/tasbeeh")}
               className={`rounded-xl border border-[#e3dcc8] bg-white p-5 hover:border-[#b8963e] sm:p-6 ${focusRing}`}
             >
               <h3 className="mb-1 text-lg font-bold text-[#0b5d4b]">{t.home.tasbeehTitle}</h3>
               <p className="text-base leading-7 text-[#4a5a55]">{t.home.tasbeehText}</p>
             </Link>
             <Link
-              href="/tools/qaza-calculator"
+              href={lp("/tools/qaza-calculator")}
               className={`rounded-xl border border-[#e3dcc8] bg-white p-5 hover:border-[#b8963e] sm:p-6 ${focusRing}`}
             >
               <h3 className="mb-1 text-lg font-bold text-[#0b5d4b]">{t.home.qazaTitle}</h3>
@@ -204,13 +212,13 @@ export default async function LandingPage() {
           <Link href="/register" className={`inline-flex min-h-11 items-center rounded-md hover:text-white ${focusRing}`}>
             {t.shell.createAccount}
           </Link>
-          <Link href="/privacy" className={`inline-flex min-h-11 items-center rounded-md hover:text-white ${focusRing}`}>
+          <Link href={lp("/privacy")} className={`inline-flex min-h-11 items-center rounded-md hover:text-white ${focusRing}`}>
             {t.shell.privacy}
           </Link>
-          <Link href="/terms" className={`inline-flex min-h-11 items-center rounded-md hover:text-white ${focusRing}`}>
+          <Link href={lp("/terms")} className={`inline-flex min-h-11 items-center rounded-md hover:text-white ${focusRing}`}>
             {t.shell.terms}
           </Link>
-          <Link href="/tools" className={`inline-flex min-h-11 items-center rounded-md hover:text-white ${focusRing}`}>
+          <Link href={lp("/tools")} className={`inline-flex min-h-11 items-center rounded-md hover:text-white ${focusRing}`}>
             {t.shell.tools}
           </Link>
         </nav>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
+import { localePath } from "@/lib/i18n/config";
 import LocaleSwitch from "@/components/LocaleSwitch";
 
 const focusRing =
@@ -15,13 +16,15 @@ export default async function SiteShell({
   children: React.ReactNode;
   wide?: boolean;
 }) {
-  const t = getDictionary(await getLocale()).public.shell;
+  const locale = await getLocale();
+  const t = getDictionary(locale).public.shell;
+  const lp = (path: string) => localePath(locale, path);
 
   const footerLinks = [
-    { href: "/", label: t.home },
-    { href: "/tools", label: t.tools },
-    { href: "/privacy", label: t.privacy },
-    { href: "/terms", label: t.terms },
+    { href: lp("/"), label: t.home },
+    { href: lp("/tools"), label: t.tools },
+    { href: lp("/privacy"), label: t.privacy },
+    { href: lp("/terms"), label: t.terms },
     { href: "/login", label: t.signIn },
   ];
 
@@ -30,7 +33,7 @@ export default async function SiteShell({
       <header className="sticky top-0 z-30 bg-[#0b5d4b] shadow-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
           <Link
-            href="/"
+            href={lp("/")}
             aria-label={t.homeAria(SITE_NAME)}
             className={`flex min-w-0 items-center gap-2 rounded-md ${focusRing}`}
           >
@@ -47,7 +50,7 @@ export default async function SiteShell({
           </Link>
           <nav aria-label={t.mainAria} className="flex shrink-0 items-center gap-1 sm:gap-3">
             <Link
-              href="/tools"
+              href={lp("/tools")}
               className={`hidden min-h-11 items-center rounded-md px-3 text-sm font-medium text-[#e3cf9a] hover:text-white min-[420px]:inline-flex ${focusRing}`}
             >
               {t.tools}

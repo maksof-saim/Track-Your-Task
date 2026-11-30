@@ -19,3 +19,19 @@ export function isLocale(value: unknown): value is Locale {
 export function localeDir(locale: Locale): "ltr" | "rtl" {
   return locale === "ur" ? "rtl" : "ltr";
 }
+
+/** Public URL for a page in a language, e.g. localePath("ur", "/tools") -> "/ur/tools". */
+export function localePath(locale: Locale, path: string): string {
+  return `/${locale}${path === "/" ? "" : path}`;
+}
+
+/**
+ * Splits "/ur/tools?x=1" into its language and the path the app renders, or
+ * null when the URL has no language prefix. Public pages carry the prefix so
+ * each language has its own crawlable URL; the rest of the app does not.
+ */
+export function splitLocalePath(pathname: string): { locale: Locale; path: string } | null {
+  const match = /^\/(en|ur)(?=\/|$)/.exec(pathname);
+  if (!match) return null;
+  return { locale: match[1] as Locale, path: pathname.slice(match[0].length) || "/" };
+}
