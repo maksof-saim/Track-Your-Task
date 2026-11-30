@@ -111,6 +111,10 @@ export const en = {
     clear: "Clear",
     remove: "Remove",
     customHeading: "Custom Prayers",
+    presets: {
+      title: "Add a common prayer",
+      hint: "One tap adds it to your custom prayers.",
+    },
     addCustom: {
       placeholder: "e.g., Salat ul Tawbah, Sunnah, etc.",
       open: "Add custom prayer",

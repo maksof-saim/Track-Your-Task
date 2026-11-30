@@ -18,6 +18,17 @@ const STATUS_STYLES: Record<StatusKey, string> = {
   QAZA: "border-status-qaza bg-status-qaza/10 text-status-qaza",
 };
 
+// Common nafl prayers as one-tap templates, saved as normal custom prayers.
+const PRAYER_PRESETS = [
+  { key: "tahajjud", en: "Tahajjud", ur: "تہجد" },
+  { key: "ishraq", en: "Ishraq", ur: "اشراق" },
+  { key: "chasht", en: "Chasht", ur: "چاشت" },
+  { key: "awwabin", en: "Awwabin", ur: "اوابین" },
+  { key: "sunnah", en: "Sunnah", ur: "سنت" },
+] as const;
+
+type PrayerPreset = (typeof PRAYER_PRESETS)[number];
+
 function getJson(url: string) {
   return fetch(url).then((res) => {
     if (!res.ok) throw new Error("Request failed");
@@ -36,6 +47,7 @@ export default function PrayerPage() {
   const [customEntries, setCustomEntries] = useState<CustomEntryMap>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [addingPreset, setAddingPreset] = useState<string | null>(null);
 
   function handleDateChange(newDate: string) {
     if (isFutureDate(newDate)) {
@@ -108,6 +120,21 @@ export default function PrayerPage() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Failed to add custom prayer");
     setCustomPrayers((prev) => [...prev, data]);
+  }
+
+  async function addPreset(preset: PrayerPreset) {
+    const name = locale === "ur" ? preset.ur : preset.en;
+    setAddingPreset(preset.key);
+    try {
+      await addCustomPrayer(name);
+      toast.success(t.prayer.addCustom.added(name));
+    } catch {
+      toast.error(t.prayer.addCustom.addFail, {
+        description: t.prayer.addCustom.addFailHint,
+      });
+    } finally {
+      setAddingPreset(null);
+    }
   }
 
   async function removeCustomPrayer(prayer: CustomPrayer) {
@@ -242,6 +269,10 @@ export default function PrayerPage() {
   }
 
   const loggedCount = PRAYERS.filter((p) => entries[p.key]).length;
+  const takenNames = new Set(customPrayers.map((prayer) => prayer.name.trim().toLowerCase()));
+  const availablePresets = PRAYER_PRESETS.filter(
+    (preset) => !takenNames.has(preset.en.toLowerCase()) && !takenNames.has(preset.ur),
+  );
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -395,6 +426,27 @@ export default function PrayerPage() {
                   })}
                 </div>
               </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Common nafl prayer templates */}
+      {availablePresets.length > 0 && (
+        <div className="mt-6 rounded-xl border border-dashed border-border bg-surface-muted/40 p-4">
+          <h2 className="text-sm font-semibold text-foreground/70">{t.prayer.presets.title}</h2>
+          <p className="mb-3 text-xs text-foreground/50">{t.prayer.presets.hint}</p>
+          <div className="flex flex-wrap gap-2">
+            {availablePresets.map((preset) => (
+              <button
+                key={preset.key}
+                type="button"
+                onClick={() => addPreset(preset)}
+                disabled={addingPreset !== null}
+                className="rounded-full border border-primary-300 px-3 py-1.5 text-xs font-semibold text-primary-500 transition-colors hover:bg-primary-50 disabled:opacity-60"
+              >
+                + {locale === "ur" ? preset.ur : preset.en}
+              </button>
             ))}
           </div>
         </div>

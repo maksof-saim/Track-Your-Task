@@ -109,6 +109,10 @@ export const ur: Dictionary = {
     clear: "حذف",
     remove: "حذف",
     customHeading: "مخصوص نمازیں",
+    presets: {
+      title: "عام نمازیں شامل کریں",
+      hint: "ایک ٹیپ سے یہ آپ کی مخصوص نمازوں میں شامل ہو جائے گی۔",
+    },
     addCustom: {
       placeholder: "جیسے: صلاۃ التوبة، سنن وغیرہ",
       open: "اپنی نماز شامل کریں",
