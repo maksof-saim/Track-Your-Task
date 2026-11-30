@@ -7,6 +7,8 @@ import { Toaster } from "sonner";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { getLocale } from "@/lib/i18n/server";
 import { localeDir } from "@/lib/i18n/config";
+import { TodayProvider } from "@/lib/today";
+import { getCurrentDate } from "@/lib/dateUtils";
 
 export default async function AppLayout({
   children,
@@ -16,10 +18,14 @@ export default async function AppLayout({
   const [session, locale] = await Promise.all([auth(), getLocale()]);
   const userName = session?.user?.name ?? "Dost";
   const isAdmin = session?.user?.role === "ADMIN";
+  // Server date (UTC): only used for the first paint, the provider switches to
+  // the visitor's local date after hydration.
+  const serverToday = getCurrentDate();
 
   return (
     <LocaleProvider locale={locale}>
       <SidebarProvider>
+        <TodayProvider serverToday={serverToday}>
         <div
           lang={locale}
           dir={localeDir(locale)}
@@ -36,6 +42,7 @@ export default async function AppLayout({
           <Footer />
           <Toaster position="top-right" richColors closeButton />
         </div>
+        </TodayProvider>
       </SidebarProvider>
     </LocaleProvider>
   );

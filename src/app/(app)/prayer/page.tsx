@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { PRAYERS, STATUSES, getPrayerStatuses, todayISO, formatDisplayDate, isFriday, type PrayerKey, type StatusKey } from "@/lib/prayerMeta";
+import { PRAYERS, STATUSES, getPrayerStatuses, formatDisplayDate, isFriday, type PrayerKey, type StatusKey } from "@/lib/prayerMeta";
+import { useToday, useTodayDate } from "@/lib/today";
 import AddCustomItem from "@/components/AddCustomItem";
 import { isFutureDate, getPreviousDay, getNextDay } from "@/lib/dateUtils";
 import { useI18n } from "@/lib/i18n/client";
@@ -41,7 +42,8 @@ export default function PrayerPage() {
   const { t, locale } = useI18n();
   const prayerLabel = (key: PrayerKey, iso: string) =>
     key === "DHUHR" && isFriday(iso) ? t.meta.prayers.JUMMAH : t.meta.prayers[key];
-  const [date, setDate] = useState(todayISO());
+  const today = useToday();
+  const [date, setDate] = useTodayDate();
   const [entries, setEntries] = useState<EntryMap>({});
   const [customPrayers, setCustomPrayers] = useState<CustomPrayer[]>([]);
   const [customEntries, setCustomEntries] = useState<CustomEntryMap>({});
@@ -305,7 +307,7 @@ export default function PrayerPage() {
                 {t.common.previous}
               </button>
               <button
-                onClick={() => handleDateChange(todayISO())}
+                onClick={() => handleDateChange(today)}
                 className="rounded-lg border border-border bg-surface px-3 py-2 text-sm hover:border-primary-300 transition-colors"
               >
                 {t.common.today}

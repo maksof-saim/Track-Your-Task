@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { todayISO, formatDisplayDate } from "@/lib/prayerMeta";
+import { formatDisplayDate } from "@/lib/prayerMeta";
+import { useToday, useTodayDate } from "@/lib/today";
 import { isFriday } from "@/lib/checklistMeta";
 import { isFutureDate, getPreviousDay, getNextDay } from "@/lib/dateUtils";
 
@@ -74,7 +75,8 @@ export default function ChecklistPage({
       placeholder: t.checklist.addCustomPlaceholderHifazat ?? "Name of your hifazat item",
     },
   }[section];
-  const [date, setDate] = useState(todayISO());
+  const today = useToday();
+  const [date, setDate] = useTodayDate();
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [customItems, setCustomItems] = useState<CustomItem[]>([]);
   const [hasRecord, setHasRecord] = useState(false);
@@ -334,7 +336,7 @@ export default function ChecklistPage({
                 {t.common.previous}
               </button>
               <button
-                onClick={() => handleDateChange(todayISO())}
+                onClick={() => handleDateChange(today)}
                 className="rounded-lg border border-border bg-surface px-3 py-2 text-sm hover:border-primary-300 transition-colors"
               >
                 {t.common.today}
