@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Noto_Nastaliq_Urdu } from "next/font/google";
 import Providers from "@/components/Providers";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { Analytics } from "@vercel/analytics/react";
+import { getLocale } from "@/lib/i18n/server";
+import { localeDir } from "@/lib/i18n/config";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -49,12 +51,17 @@ export const viewport: Viewport = {
   themeColor: "#0b5d4b",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Search engines and screen readers need the real language of the page, and
+  // Urdu has to be announced right-to-left, so <html> follows the locale.
+  const locale = await getLocale();
+
   return (
     <html
-      lang="en"
+      lang={locale}
+      dir={localeDir(locale)}
       className={`${geistSans.variable} ${geistMono.variable} ${urduSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">

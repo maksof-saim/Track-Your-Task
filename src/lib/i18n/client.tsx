@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { LOCALE_COOKIE, localeDir, type Locale } from "./config";
 import { getDictionary, type Dictionary } from "./dictionaries";
 
@@ -13,6 +13,13 @@ type I18nValue = {
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
+  // <html lang/dir> is rendered by the server; a client-side language change
+  // has to update it too, otherwise the document keeps announcing the old one.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = localeDir(locale);
+  }, [locale]);
+
   return (
     <I18nContext.Provider value={{ locale, dir: localeDir(locale), t: getDictionary(locale) }}>
       {children}

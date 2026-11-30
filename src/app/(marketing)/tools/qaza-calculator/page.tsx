@@ -4,14 +4,17 @@ import QazaCalculator from "@/components/QazaCalculator";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
+import { localeAlternates } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { absolute: `Qaza Prayer Calculator – Missed Prayers – ${SITE_NAME}` },
-  description:
-    "Estimate how many missed prayers you need to make up and how long it may take. A simple Qaza namaz calculator that works in your browser. No sign-up needed.",
-  alternates: { canonical: "/tools/qaza-calculator" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { absolute: `Qaza Prayer Calculator – Missed Prayers – ${SITE_NAME}` },
+    description:
+      "Estimate how many missed prayers you need to make up and how long it may take. A simple Qaza namaz calculator that works in your browser. No sign-up needed.",
+    alternates: await localeAlternates("/tools/qaza-calculator"),
+  };
+}
 
 export default async function QazaCalculatorPage() {
   const t = getDictionary(await getLocale()).public.qaza;

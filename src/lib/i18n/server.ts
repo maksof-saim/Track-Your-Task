@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, type Locale } from "./config";
@@ -9,6 +9,12 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, type Locale } from "./config";
  * when there is no cookie, so the common path costs nothing.
  */
 export async function getLocale(): Promise<Locale> {
+  // A language in the URL (set by the proxy) wins: /ur/tools must render Urdu
+  // even for a visitor whose cookie still says English.
+  const requestHeaders = await headers();
+  const fromUrl = requestHeaders.get("x-locale");
+  if (isLocale(fromUrl)) return fromUrl;
+
   const store = await cookies();
   const value = store.get(LOCALE_COOKIE)?.value;
   if (isLocale(value)) return value;
