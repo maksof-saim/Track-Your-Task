@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/client";
-import { SURAHS, TOTAL_AYAHS } from "@/lib/quranMeta";
+import { SURAHS, TOTAL_AYAHS, type SurahMeta } from "@/lib/quranMeta";
 
 type Status = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED";
 
@@ -23,6 +23,120 @@ const emptyRow = (surah: number): Row => ({
   memorized: false,
 });
 
+const badgeClass = (status: Status) => {
+  if (status === "COMPLETED") return "bg-primary-500 text-white";
+  if (status === "IN_PROGRESS") return "bg-primary-50 text-primary-600";
+  return "bg-surface-muted text-foreground/50";
+};
+
+const SurahRow = memo(function SurahRow({
+  meta,
+  row,
+  pending,
+  hasRecord,
+  draft,
+  onStatus,
+  onMemorized,
+  onDraft,
+  onAyahCommit,
+  onClear,
+}: {
+  meta: SurahMeta;
+  row: Row;
+  pending: boolean;
+  hasRecord: boolean;
+  draft: string | undefined;
+  onStatus: (surah: number, status: Status) => void;
+  onMemorized: (surah: number, memorized: boolean) => void;
+  onDraft: (surah: number, value: string) => void;
+  onAyahCommit: (surah: number, maxAyah: number) => void;
+  onClear: (surah: number) => void;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <li
+      className={`rounded-xl border bg-surface p-3 transition-opacity sm:p-3.5 ${
+        pending ? "opacity-60" : ""
+      } ${row.status === "COMPLETED" ? "border-primary-300/70" : "border-border"}`}
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${badgeClass(
+            row.status,
+          )}`}
+        >
+          {meta.number}
+        </span>
+        <div className="flex min-w-0 flex-1 items-baseline gap-2">
+          <p className="truncate text-sm font-medium text-foreground">{meta.name}</p>
+          <span className="shrink-0 text-xs text-foreground/45">{t.quran.ayahs(meta.ayahs)}</span>
+        </div>
+        <span dir="rtl" lang="ar" className="shrink-0 text-base text-foreground/70">
+          {meta.arabic}
+        </span>
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border/60 pt-2.5">
+        <select
+          value={row.status}
+          onChange={(event) => onStatus(row.surah, event.target.value as Status)}
+          aria-label={`${meta.name} — ${t.quran.statusLabel}`}
+          disabled={pending}
+          className="h-8 rounded-lg border border-border bg-surface px-2 text-xs text-foreground outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
+        >
+          <option value="NOT_STARTED">{t.quran.statuses.NOT_STARTED}</option>
+          <option value="IN_PROGRESS">{t.quran.statuses.IN_PROGRESS}</option>
+          <option value="COMPLETED">{t.quran.statuses.COMPLETED}</option>
+        </select>
+
+        {row.status === "IN_PROGRESS" && (
+          <label className="flex items-center gap-1.5 text-xs text-foreground/60">
+            {t.quran.lastAyah}
+            <input
+              type="number"
+              min={0}
+              max={meta.ayahs}
+              inputMode="numeric"
+              value={draft ?? String(row.lastAyah ?? "")}
+              onChange={(event) => onDraft(row.surah, event.target.value)}
+              onBlur={() => onAyahCommit(row.surah, meta.ayahs)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+              placeholder={t.quran.lastAyahPlaceholder}
+              aria-label={`${meta.name} — ${t.quran.lastAyah}`}
+              className="h-8 w-16 rounded-lg border border-border bg-surface px-2 text-xs text-foreground outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
+            />
+            <span className="text-foreground/40">/ {meta.ayahs}</span>
+          </label>
+        )}
+
+        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-foreground/65">
+          <input
+            type="checkbox"
+            checked={row.memorized}
+            disabled={pending}
+            onChange={(event) => onMemorized(row.surah, event.target.checked)}
+            className="h-4 w-4 rounded border-border text-primary-500 focus:ring-primary-300"
+          />
+          {t.quran.memorized}
+        </label>
+
+        {hasRecord && (
+          <button
+            type="button"
+            onClick={() => onClear(row.surah)}
+            className="ms-auto text-xs font-medium text-foreground/40 hover:text-status-qaza hover:underline"
+          >
+            {t.quran.clear}
+          </button>
+        )}
+      </div>
+    </li>
+  );
+});
+
 export default function QuranTracker() {
   const { t } = useI18n();
   const [rows, setRows] = useState<Row[]>([]);
@@ -32,6 +146,15 @@ export default function QuranTracker() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [drafts, setDrafts] = useState<Record<number, string>>({});
+
+  const rowsRef = useRef<Row[]>([]);
+  const draftsRef = useRef<Record<number, string>>({});
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
+  useEffect(() => {
+    draftsRef.current = drafts;
+  }, [drafts]);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,74 +186,101 @@ export default function QuranTracker() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function save(row: Row, patch: Partial<Pick<Row, "status" | "lastAyah" | "memorized">>) {
-    const next = { ...row, ...patch };
-    setRows((prev) => prev.map((entry) => (entry.surah === row.surah ? next : entry)));
-    setSaving((prev) => new Set(prev).add(row.surah));
+  const save = useCallback(
+    async (surah: number, patch: Partial<Pick<Row, "status" | "lastAyah" | "memorized">>) => {
+      const before = rowsRef.current.find((row) => row.surah === surah);
+      if (!before) return;
+      const next = { ...before, ...patch };
+      setRows((prev) => prev.map((row) => (row.surah === surah ? next : row)));
+      setSaving((prev) => new Set(prev).add(surah));
 
-    try {
-      const res = await fetch("/api/quran", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ surah: row.surah, ...patch }),
-      });
-      if (!res.ok) throw new Error("Request failed");
-      setSaved((prev) => new Set(prev).add(row.surah));
-    } catch {
-      setRows((prev) => prev.map((entry) => (entry.surah === row.surah ? row : entry)));
-      toast.error(t.quran.toast.saveFail, { description: t.quran.toast.saveFailHint });
-    } finally {
-      setSaving((prev) => {
-        const nextSet = new Set(prev);
-        nextSet.delete(row.surah);
-        return nextSet;
-      });
-    }
-  }
+      try {
+        const res = await fetch("/api/quran", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ surah, ...patch }),
+        });
+        if (!res.ok) throw new Error("Request failed");
+        setSaved((prev) => new Set(prev).add(surah));
+      } catch {
+        setRows((prev) => prev.map((row) => (row.surah === surah ? before : row)));
+        toast.error(t.quran.toast.saveFail, { description: t.quran.toast.saveFailHint });
+      } finally {
+        setSaving((prev) => {
+          const nextSet = new Set(prev);
+          nextSet.delete(surah);
+          return nextSet;
+        });
+      }
+    },
+    [t],
+  );
 
-  function changeStatus(row: Row, status: Status) {
-    save(row, status === "NOT_STARTED" ? { status, lastAyah: null } : { status });
-  }
+  const handleStatus = useCallback(
+    (surah: number, status: Status) => {
+      save(surah, status === "NOT_STARTED" ? { status, lastAyah: null } : { status });
+    },
+    [save],
+  );
 
-  function commitAyah(row: Row, maxAyah: number) {
-    const raw = drafts[row.surah];
-    if (raw === undefined) return;
+  const handleMemorized = useCallback(
+    (surah: number, memorized: boolean) => {
+      save(surah, { memorized });
+    },
+    [save],
+  );
 
-    setDrafts((prev) => {
-      const next = { ...prev };
-      delete next[row.surah];
-      return next;
-    });
+  const handleDraft = useCallback((surah: number, value: string) => {
+    setDrafts((prev) => ({ ...prev, [surah]: value }));
+  }, []);
 
-    const parsed = raw.trim() === "" ? 0 : Number(raw);
-    if (!Number.isFinite(parsed)) return;
-    const ayah = Math.min(Math.max(Math.round(parsed), 0), maxAyah);
-    if (ayah === (row.lastAyah ?? 0)) return;
-    save(row, { lastAyah: ayah });
-  }
+  const handleAyahCommit = useCallback(
+    (surah: number, maxAyah: number) => {
+      const raw = draftsRef.current[surah];
+      if (raw === undefined) return;
 
-  async function clearSurah(row: Row) {
-    if (!window.confirm(t.quran.clearConfirm(SURAHS[row.surah - 1].name))) return;
-
-    try {
-      const res = await fetch("/api/quran", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ surah: row.surah }),
-      });
-      if (!res.ok) throw new Error("Request failed");
-
-      setRows((prev) => prev.map((entry) => (entry.surah === row.surah ? emptyRow(row.surah) : entry)));
-      setSaved((prev) => {
-        const next = new Set(prev);
-        next.delete(row.surah);
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[surah];
         return next;
       });
-      toast.success(t.quran.toast.cleared);
-    } catch {
-      toast.error(t.quran.toast.clearFail, { description: t.quran.toast.saveFailHint });
-    }
-  }
+
+      const parsed = raw.trim() === "" ? 0 : Number(raw);
+      if (!Number.isFinite(parsed)) return;
+      const ayah = Math.min(Math.max(Math.round(parsed), 0), maxAyah);
+      const current = rowsRef.current.find((row) => row.surah === surah);
+      if (!current || ayah === (current.lastAyah ?? 0)) return;
+      save(surah, { lastAyah: ayah });
+    },
+    [save],
+  );
+
+  const handleClear = useCallback(
+    async (surah: number) => {
+      const meta = SURAHS[surah - 1];
+      if (!window.confirm(t.quran.clearConfirm(meta.name))) return;
+
+      try {
+        const res = await fetch("/api/quran", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ surah }),
+        });
+        if (!res.ok) throw new Error("Request failed");
+
+        setRows((prev) => prev.map((row) => (row.surah === surah ? emptyRow(surah) : row)));
+        setSaved((prev) => {
+          const next = new Set(prev);
+          next.delete(surah);
+          return next;
+        });
+        toast.success(t.quran.toast.cleared);
+      } catch {
+        toast.error(t.quran.toast.clearFail, { description: t.quran.toast.saveFailHint });
+      }
+    },
+    [t],
+  );
 
   const summary = useMemo(() => {
     let ayahsDone = 0;
@@ -149,16 +299,19 @@ export default function QuranTracker() {
       if (row.memorized) memorized += 1;
     }
 
+    const rawPercent = (ayahsDone / TOTAL_AYAHS) * 100;
     return {
       ayahsDone,
       completed,
       memorized,
-      percent: Math.round((ayahsDone / TOTAL_AYAHS) * 100),
+      percent: ayahsDone > 0 ? Number(rawPercent.toFixed(1)) : 0,
     };
   }, [rows]);
 
+  const deferredSearch = useDeferredValue(search);
+
   const visible = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = deferredSearch.trim().toLowerCase();
 
     return rows.filter((row) => {
       const meta = SURAHS[row.surah - 1];
@@ -169,39 +322,37 @@ export default function QuranTracker() {
       if (filter === "MEMORIZED") return row.memorized;
       return row.status === filter;
     });
-  }, [rows, search, filter]);
+  }, [rows, deferredSearch, filter]);
 
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6 rounded-xl border border-border bg-surface-muted/50 p-4 sm:p-5">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-foreground/50">
-              {t.quran.overall}
-            </p>
-            <p className="mt-1 text-3xl font-semibold text-foreground">{summary.percent}%</p>
-            <p className="text-sm text-foreground/60">
-              {t.quran.ayahsDone(summary.ayahsDone, TOTAL_AYAHS)}
-            </p>
-          </div>
-          <div className="text-end text-xs text-foreground/60">
-            <p>{t.quran.surahsDone(summary.completed, SURAHS.length)}</p>
-            <p className="mt-1">{t.quran.memorizedCount(summary.memorized)}</p>
-          </div>
+        <p className="text-xs font-medium uppercase tracking-wide text-foreground/50">
+          {t.quran.overall}
+        </p>
+        <div className="mt-1 flex items-baseline gap-3">
+          <p className="text-3xl font-semibold text-foreground">{summary.percent}%</p>
+          <p className="text-sm text-foreground/60">{t.quran.ayahsDone(summary.ayahsDone, TOTAL_AYAHS)}</p>
         </div>
 
         <div
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={summary.percent}
-          className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-border/60"
+          aria-valuenow={Math.round((summary.ayahsDone / TOTAL_AYAHS) * 100)}
+          className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-border/60"
         >
           <div
             className="h-full rounded-full bg-primary-500 transition-[width] duration-300"
             style={{ width: `${summary.percent}%` }}
           />
         </div>
+
+        <p className="mt-3 text-xs text-foreground/55">
+          {t.quran.surahsDone(summary.completed, SURAHS.length)}
+          <span className="mx-1.5 text-foreground/25">·</span>
+          {t.quran.memorizedCount(summary.memorized)}
+        </p>
       </div>
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
@@ -233,91 +384,21 @@ export default function QuranTracker() {
         <p className="py-10 text-center text-sm text-foreground/60">{t.quran.noResults}</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {visible.map((row) => {
-            const meta = SURAHS[row.surah - 1];
-            const pending = saving.has(row.surah);
-
-            return (
-              <li
-                key={row.surah}
-                className={`rounded-xl border border-border bg-surface p-3 transition-opacity sm:p-4 ${
-                  pending ? "opacity-60" : ""
-                } ${row.status === "COMPLETED" ? "border-primary-300/70" : ""}`}
-              >
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-sm font-semibold text-primary-600">
-                    {meta.number}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-medium text-foreground">{meta.name}</p>
-                    <p className="text-xs text-foreground/50">{t.quran.ayahs(meta.ayahs)}</p>
-                  </div>
-                  <span dir="rtl" lang="ar" className="ms-auto text-lg text-foreground/80">
-                    {meta.arabic}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/70 pt-3">
-                  <select
-                    value={row.status}
-                    onChange={(event) => changeStatus(row, event.target.value as Status)}
-                    aria-label={meta.name}
-                    disabled={pending}
-                    className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
-                  >
-                    <option value="NOT_STARTED">{t.quran.statuses.NOT_STARTED}</option>
-                    <option value="IN_PROGRESS">{t.quran.statuses.IN_PROGRESS}</option>
-                    <option value="COMPLETED">{t.quran.statuses.COMPLETED}</option>
-                  </select>
-
-                  {row.status === "IN_PROGRESS" && (
-                    <label className="flex items-center gap-2 text-xs text-foreground/60">
-                      {t.quran.lastAyah}
-                      <input
-                        type="number"
-                        min={0}
-                        max={meta.ayahs}
-                        inputMode="numeric"
-                        value={drafts[row.surah] ?? String(row.lastAyah ?? "")}
-                        onChange={(event) =>
-                          setDrafts((prev) => ({ ...prev, [row.surah]: event.target.value }))
-                        }
-                        onBlur={() => commitAyah(row, meta.ayahs)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") event.currentTarget.blur();
-                        }}
-                        placeholder={t.quran.lastAyahPlaceholder}
-                        aria-label={`${meta.name} — ${t.quran.lastAyah}`}
-                        className="w-20 rounded-lg border border-border bg-surface px-2 py-1 text-sm text-foreground outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
-                      />
-                      <span className="text-foreground/40">/ {meta.ayahs}</span>
-                    </label>
-                  )}
-
-                  <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground/70">
-                    <input
-                      type="checkbox"
-                      checked={row.memorized}
-                      disabled={pending}
-                      onChange={(event) => save(row, { memorized: event.target.checked })}
-                      className="h-4 w-4 rounded border-border text-primary-500 focus:ring-primary-300"
-                    />
-                    {t.quran.memorized}
-                  </label>
-
-                  {saved.has(row.surah) && (
-                    <button
-                      type="button"
-                      onClick={() => clearSurah(row)}
-                      className="ms-auto text-xs font-medium text-foreground/40 hover:text-status-qaza hover:underline"
-                    >
-                      {t.quran.clear}
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
+          {visible.map((row) => (
+            <SurahRow
+              key={row.surah}
+              meta={SURAHS[row.surah - 1]}
+              row={row}
+              pending={saving.has(row.surah)}
+              hasRecord={saved.has(row.surah)}
+              draft={drafts[row.surah]}
+              onStatus={handleStatus}
+              onMemorized={handleMemorized}
+              onDraft={handleDraft}
+              onAyahCommit={handleAyahCommit}
+              onClear={handleClear}
+            />
+          ))}
         </ul>
       )}
     </div>

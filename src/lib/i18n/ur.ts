@@ -227,6 +227,7 @@ export const ur: Dictionary = {
       COMPLETED: "مکمل",
     },
     memorized: "یاد ہے",
+    statusLabel: "حالت",
     lastAyah: "پہنچی ہوئی آیت",
     lastAyahPlaceholder: "مثلاً 20",
     ayahs: (count: number) => `${count} آیات`,

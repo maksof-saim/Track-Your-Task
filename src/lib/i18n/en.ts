@@ -227,6 +227,7 @@ export const en = {
       COMPLETED: "Completed",
     },
     memorized: "Memorized",
+    statusLabel: "Status",
     lastAyah: "Reached ayah",
     lastAyahPlaceholder: "e.g. 20",
     ayahs: (count: number) => `${count} ayahs`,
