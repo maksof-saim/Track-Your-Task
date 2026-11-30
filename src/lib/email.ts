@@ -1,23 +1,24 @@
 import nodemailer from "nodemailer";
 import {
-  buildResetEmailHtml,
-  buildResetEmailText,
-  getResetEmailCopy,
+  buildEmailHtml,
+  buildEmailText,
+  getEmailCopy,
+  type EmailKind,
 } from "@/lib/emailTemplate";
 import { SITE_NAME } from "@/lib/site";
 
-type ResetEmail = { to: string; name: string; resetUrl: string; locale?: string };
+type AccountEmail = { to: string; name: string; url: string; locale?: string };
 
-export async function sendPasswordResetEmail({ to, name, resetUrl, locale }: ResetEmail) {
+async function sendAccountEmail(kind: EmailKind, { to, name, url, locale }: AccountEmail) {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
 
   if (!user || !pass) {
-    console.warn("Password reset email not sent: GMAIL_USER or GMAIL_APP_PASSWORD is missing");
+    console.warn(`${kind} email not sent: GMAIL_USER or GMAIL_APP_PASSWORD is missing`);
     return false;
   }
 
-  const { copy, ttl } = getResetEmailCopy(locale);
+  const { copy, ttl } = getEmailCopy(kind, locale);
 
   const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -31,9 +32,17 @@ export async function sendPasswordResetEmail({ to, name, resetUrl, locale }: Res
     replyTo: user,
     to,
     subject: copy.subject,
-    text: buildResetEmailText({ copy, name, resetUrl, ttl }),
-    html: buildResetEmailHtml({ copy, name, resetUrl, ttl }),
+    text: buildEmailText({ copy, name, url, ttl }),
+    html: buildEmailHtml({ copy, name, url, ttl }),
   });
 
   return true;
+}
+
+export function sendPasswordResetEmail(email: AccountEmail) {
+  return sendAccountEmail("reset", email);
+}
+
+export function sendVerificationEmail(email: AccountEmail) {
+  return sendAccountEmail("verify", email);
 }

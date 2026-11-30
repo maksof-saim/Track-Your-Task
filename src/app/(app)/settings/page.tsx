@@ -13,6 +13,7 @@ type Account = {
     role: "USER" | "ADMIN";
     createdAt: string;
     hasPassword: boolean;
+    emailVerified: boolean;
 };
 
 export default function SettingsPage() {
@@ -23,6 +24,7 @@ export default function SettingsPage() {
     const [confirmText, setConfirmText] = useState("");
     const [password, setPassword] = useState("");
     const [deleting, setDeleting] = useState(false);
+    const [resending, setResending] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -90,6 +92,27 @@ export default function SettingsPage() {
         }
     }
 
+    async function handleResendVerification() {
+        setResending(true);
+        try {
+            const res = await fetch("/api/auth/verify-email/resend", { method: "POST" });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                toast.error(t.settings.verificationFailed, { description: data.error });
+                return;
+            }
+            toast.success(t.settings.verificationSent, {
+                description: t.settings.verificationSentHint,
+            });
+        } catch {
+            toast.error(t.settings.verificationFailed, {
+                description: t.settings.verificationSentHint,
+            });
+        } finally {
+            setResending(false);
+        }
+    }
+
     const memberSince = account
         ? new Date(account.createdAt).toLocaleDateString(locale === "ur" ? "ur-PK" : "en-GB", {
             day: "2-digit",
@@ -146,6 +169,26 @@ export default function SettingsPage() {
                         <div>
                             <dt className="text-xs text-foreground/50">{t.settings.memberSince}</dt>
                             <dd className="font-medium text-foreground">{memberSince}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-xs text-foreground/50">{t.settings.emailStatus}</dt>
+                            <dd className="flex flex-wrap items-center gap-2 font-medium text-foreground">
+                                {account.emailVerified
+                                    ? t.settings.emailVerified
+                                    : t.settings.emailUnverified}
+                                {!account.emailVerified && (
+                                    <button
+                                        type="button"
+                                        onClick={handleResendVerification}
+                                        disabled={resending}
+                                        className="min-h-9 rounded-lg border border-primary-500 px-3 py-1 text-xs font-semibold text-primary-500 transition-colors hover:bg-primary-50 disabled:opacity-60"
+                                    >
+                                        {resending
+                                            ? t.settings.resendingVerification
+                                            : t.settings.resendVerification}
+                                    </button>
+                                )}
+                            </dd>
                         </div>
                     </dl>
                 )}

@@ -58,6 +58,14 @@ export const en = {
     deleted: "Your account has been deleted",
     deleteFail: "Could not delete account",
     deleteFailHint: "Please check your internet connection and try again.",
+    emailStatus: "Email status",
+    emailVerified: "Verified",
+    emailUnverified: "Not verified",
+    resendVerification: "Send verification link",
+    resendingVerification: "Sending...",
+    verificationSent: "Verification email sent",
+    verificationSentHint: "Check your inbox and Spam folder.",
+    verificationFailed: "Could not send the verification email",
   },
   common: {
     previous: "Previous",
@@ -551,6 +559,35 @@ export const en = {
         return `${minutes} minutes`;
       },
     },
+    verify: {
+      lang: "en",
+      dir: "ltr" as "ltr" | "rtl",
+      subject: "Verify your email for Track Your Amaal",
+      preview: (ttl: string) => `Confirm your email address. This link is valid for ${ttl}.`,
+      heading: "Verify your email",
+      greeting: (name: string) => `Assalam-o-alaikum ${name || "there"},`,
+      intro: (ttl: string) =>
+        `Thank you for creating a Track Your Amaal account. Please confirm this email address so we know it belongs to you. This link is valid for ${ttl}.`,
+      button: "Verify Email",
+      fallbackHint: "If the button does not work, paste this link into your browser:",
+      securityNote:
+        "If you did not create this account, you can ignore this email. Only someone with access to this inbox can verify it.",
+      textBody: (ttl: string) => [
+        "Thank you for creating a Track Your Amaal account.",
+        `Use the link below to confirm your email address (valid for ${ttl}):`,
+      ],
+      textFooter: "If you did not create this account, you can ignore this email.",
+      footerTagline: "Track your daily prayers and zikr",
+      footerNote: "This is an automated message, please do not reply.",
+      ttl: (ms: number) => {
+        const minutes = Math.max(1, Math.round(ms / 60000));
+        if (minutes >= 60 && minutes % 60 === 0) {
+          const hours = minutes / 60;
+          return `${hours} hour${hours > 1 ? "s" : ""}`;
+        }
+        return `${minutes} minutes`;
+      },
+    },
   },
   auth: {
     signInTitle: "Sign In",
@@ -612,6 +649,19 @@ export const en = {
     passwordsDoNotMatch: "Passwords do not match",
     resetLink: "Reset password",
     resetLinkInvalid: "Reset link is invalid",
+    verifyTitle: "Verifying your email",
+    verifying: "Verifying your email...",
+    verifySentTitle: "Check your inbox",
+    verifySentBody:
+      "We sent a verification link to your email address. Open it to confirm your email.",
+    verifySentHint: "If it does not arrive within a few minutes, check your Spam or Junk folder.",
+    verifySuccessTitle: "Email verified",
+    verifySuccessBody: "Thank you. Your email address is now confirmed.",
+    verifyFailedTitle: "We could not verify this link",
+    verifyFailedBody:
+      "The link may have expired or already been used. Sign in, then send a new link from your account page.",
+    verifyGoDashboard: "Go to dashboard",
+    verifyGoSignIn: "Go to sign in",
   },
   admin: {
     panel: "Admin Panel",

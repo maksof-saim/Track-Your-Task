@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       await sendPasswordResetEmail({
         to: user.email,
         name: user.name,
-        resetUrl,
+        url: resetUrl,
         locale: user.locale,
       });
     } catch (error) {
