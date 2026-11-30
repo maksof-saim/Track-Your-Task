@@ -34,10 +34,16 @@ export async function getUserAnalytics(userId: string, targetDate?: string) {
     where: { id: userId },
     select: {
       customPrayers: { select: { id: true, name: true }, orderBy: { createdAt: "asc" } },
+      customZikrs: { select: { id: true, name: true }, orderBy: { createdAt: "asc" } },
+      customTilawats: { select: { id: true, name: true }, orderBy: { createdAt: "asc" } },
+      customHifazats: { select: { id: true, name: true }, orderBy: { createdAt: "asc" } },
       _count: { select: { customTilawats: true, customHifazats: true } },
     },
   });
   const customPrayers = customItems?.customPrayers ?? [];
+  const customZikrs = customItems?.customZikrs ?? [];
+  const customTilawats = customItems?.customTilawats ?? [];
+  const customHifazats = customItems?.customHifazats ?? [];
   const customTilawatCount = customItems?._count.customTilawats ?? 0;
   const customHifazatCount = customItems?._count.customHifazats ?? 0;
 
@@ -85,6 +91,53 @@ export async function getUserAnalytics(userId: string, targetDate?: string) {
     ),
   }));
 
+  // Custom zikr and checklist items get a row too, so their saved days are visible
+  // in the same two-week view as the prayers and custom prayers.
+  const gridDates = grid.map((day) => day.date);
+  const gridDateSet = new Set(gridDates);
+  const daysByItem = new Map<string, Set<string>>();
+  const remember = (key: string, iso: string) => {
+    if (!gridDateSet.has(iso)) return;
+    if (!daysByItem.has(key)) daysByItem.set(key, new Set());
+    daysByItem.get(key)!.add(iso);
+  };
+
+  for (const log of zikrLogs) {
+    if (log.customZikrId) remember(`ZIKR:${log.customZikrId}`, log.date.toISOString().slice(0, 10));
+  }
+  for (const log of checklistLogs) {
+    if (!log.done) continue;
+    const iso = log.date.toISOString().slice(0, 10);
+    if (log.customTilawatId) remember(`TILAWAT:${log.customTilawatId}`, iso);
+    if (log.customHifazatId) remember(`HIFAZAT:${log.customHifazatId}`, iso);
+  }
+
+  const statusesFor = (key: string) => {
+    const days = daysByItem.get(key);
+    return Object.fromEntries(gridDates.map((iso) => [iso, days?.has(iso) ? "DONE" : null]));
+  };
+
+  const customItemRows = [
+    ...customZikrs.map((item) => ({
+      id: item.id,
+      name: item.name,
+      kind: "ZIKR" as const,
+      statuses: statusesFor(`ZIKR:${item.id}`),
+    })),
+    ...customTilawats.map((item) => ({
+      id: item.id,
+      name: item.name,
+      kind: "TILAWAT" as const,
+      statuses: statusesFor(`TILAWAT:${item.id}`),
+    })),
+    ...customHifazats.map((item) => ({
+      id: item.id,
+      name: item.name,
+      kind: "HIFAZAT" as const,
+      statuses: statusesFor(`HIFAZAT:${item.id}`),
+    })),
+  ];
+
   const jamaat = prayerLogs.filter((log) => log.status === "JAMAAT").length;
   const infradi = prayerLogs.filter((log) => log.status === "INFRADI").length;
   const qaza = prayerLogs.filter((log) => log.status === "QAZA").length;
@@ -115,6 +168,7 @@ export async function getUserAnalytics(userId: string, targetDate?: string) {
   return {
     grid,
     customPrayers: customPrayerRows,
+    customItems: customItemRows,
     todayLoggedCount,
     totalPrayers: FARD_PRAYERS.length,
     infradiPercent: totalLogged ? Math.round((infradi / totalLogged) * 100) : 0,

@@ -9,6 +9,12 @@ import { useI18n } from "@/lib/i18n/client";
 type Analytics = {
   grid: { date: string; statuses: Record<string, string | null> }[];
   customPrayers: { id: string; name: string; statuses: Record<string, string | null> }[];
+  customItems: {
+    id: string;
+    name: string;
+    kind: "ZIKR" | "TILAWAT" | "HIFAZAT";
+    statuses: Record<string, string | null>;
+  }[];
   todayLoggedCount: number;
   totalPrayers: number;
   infradiPercent: number;
@@ -211,6 +217,26 @@ export default function DashboardPage() {
                   })}
                 </div>
               ))}
+              {data.customItems.map((item) => (
+                <div
+                  key={`${item.kind}-${item.id}`}
+                  className="mb-1 grid grid-cols-[70px_repeat(14,1fr)] items-center gap-1"
+                >
+                  <span className="truncate pe-1 text-xs text-foreground/60" title={item.name}>
+                    {item.name}
+                  </span>
+                  {data.grid.map((day) => {
+                    const done = Boolean(item.statuses[day.date]);
+                    return (
+                      <span
+                        key={day.date}
+                        title={`${item.name} · ${formatDisplayDate(day.date, locale)} · ${done ? "✓" : t.dashboard.noRecord}`}
+                        className={`h-5 rounded-sm ${done ? "bg-gold-400" : "bg-status-empty"}`}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         ) : null}
@@ -299,6 +325,7 @@ function Legend() {
       <LegendItem colorClass="bg-status-jamaat" label={t.dashboard.legend.jamaat} />
       <LegendItem colorClass="bg-status-infradi" label={t.dashboard.legend.infradi} />
       <LegendItem colorClass="bg-status-qaza" label={t.dashboard.legend.qaza} />
+      <LegendItem colorClass="bg-gold-400" label={t.dashboard.legend.custom} />
       <LegendItem colorClass="bg-status-empty" label={t.dashboard.legend.empty} />
     </div>
   );

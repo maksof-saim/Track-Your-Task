@@ -95,6 +95,7 @@ export const ur: Dictionary = {
       jamaat: "باجماعت",
       infradi: "انفرادی",
       qaza: "قضا",
+      custom: "ذکر / تلاوت / حفاظت",
       empty: "خالی",
     },
   },
