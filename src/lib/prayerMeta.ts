@@ -44,22 +44,29 @@ export function isoDateDaysAgo(days: number): string {
   return `${y}-${m}-${d}`;
 }
 
-const LOCALE_TAGS = { en: "en-GB", ur: "ur-PK" } as const;
+const WEEKDAY_LABELS = {
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  ur: ["اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"],
+} as const;
 
+const MONTH_LABELS = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  ur: ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"],
+} as const;
+
+// Fixed labels instead of Intl: Node and the browser format the same date
+// differently for a locale (e.g. "Mon 30 Nov" vs "Mon, 30 Nov"), and whenever
+// that text is rendered on the server it breaks hydration on the client.
 export function formatDisplayDate(iso: string, locale: "en" | "ur" = "en"): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(LOCALE_TAGS[locale], {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-  });
+  const weekday = WEEKDAY_LABELS[locale][new Date(y, m - 1, d).getDay()];
+  const separator = locale === "ur" ? "، " : ", ";
+  return `${weekday}${separator}${String(d).padStart(2, "0")} ${MONTH_LABELS[locale][m - 1]}`;
 }
 
 export function formatWeekday(iso: string, locale: "en" | "ur" = "en"): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(LOCALE_TAGS[locale], {
-    weekday: "short",
-  });
+  return WEEKDAY_LABELS[locale][new Date(y, m - 1, d).getDay()];
 }
 
 export function isFriday(iso: string): boolean {
