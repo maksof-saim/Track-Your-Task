@@ -6,6 +6,19 @@
 // Application timezone - using local time for day change at midnight
 const APP_TIMEZONE = 'LOCAL';
 
+// Fixed labels instead of Intl: Node and the browser can format the same date
+// differently for a locale ("Monday, 30 Nov 2026" vs "Monday 30 Nov 2026"),
+// and that text then breaks hydration when a page is server-rendered.
+const WEEKDAY_NAMES = {
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'],
+} as const;
+
+const MONTH_NAMES = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ur: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'],
+} as const;
+
 /**
  * Get the current date in ISO format (YYYY-MM-DD) based on application timezone
  */
@@ -34,12 +47,9 @@ export function getDateDaysAgo(days: number): string {
  */
 export function formatDisplayDate(iso: string, locale: 'en' | 'ur' = 'en'): string {
   const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString(locale === 'ur' ? 'ur-PK' : 'en-GB', {
-    weekday: 'long',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  const weekday = WEEKDAY_NAMES[locale][new Date(year, month - 1, day).getDay()];
+  const separator = locale === 'ur' ? '، ' : ', ';
+  return `${weekday}${separator}${String(day).padStart(2, '0')} ${MONTH_NAMES[locale][month - 1]} ${year}`;
 }
 
 /**
@@ -47,11 +57,7 @@ export function formatDisplayDate(iso: string, locale: 'en' | 'ur' = 'en'): stri
  */
 export function formatShortDate(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  return `${String(day).padStart(2, '0')} ${MONTH_NAMES.en[month - 1]} ${year}`;
 }
 
 /**
