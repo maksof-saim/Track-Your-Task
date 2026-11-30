@@ -73,7 +73,7 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push("/verify-email?sent=1");
       router.refresh();
     } catch {
       setError(t.auth.serverUnreachable);

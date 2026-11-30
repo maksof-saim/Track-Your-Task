@@ -1,15 +1,16 @@
 import type { Dictionary } from "@/lib/i18n/en";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { VERIFY_TOKEN_TTL_MS } from "@/lib/email-verification";
 import { RESET_TOKEN_TTL_MS } from "@/lib/password-reset";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-type ResetCopy = Dictionary["email"]["reset"];
+type EmailCopy = Dictionary["email"]["reset"];
 
-type ResetEmailContent = {
-  copy: ResetCopy;
+type EmailContent = {
+  copy: EmailCopy;
   name: string;
-  resetUrl: string;
+  url: string;
   ttl: string;
 };
 
@@ -36,19 +37,22 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
-/** The reset email's copy and its "valid for" text, in the account's language. */
-export function getResetEmailCopy(locale?: string) {
-  const copy = getDictionary(isLocale(locale) ? locale : "en").email.reset;
-  return { copy, ttl: copy.ttl(RESET_TOKEN_TTL_MS) };
+export type EmailKind = "reset" | "verify";
+
+/** One email's copy and its "valid for" text, in the account's language. */
+export function getEmailCopy(kind: EmailKind, locale?: string) {
+  const messages = getDictionary(isLocale(locale) ? locale : "en").email;
+  const copy = kind === "verify" ? messages.verify : messages.reset;
+  return { copy, ttl: copy.ttl(kind === "verify" ? VERIFY_TOKEN_TTL_MS : RESET_TOKEN_TTL_MS) };
 }
 
-export function buildResetEmailText({ copy, name, resetUrl, ttl }: ResetEmailContent) {
+export function buildEmailText({ copy, name, url, ttl }: EmailContent) {
   return [
     copy.greeting(name),
     "",
     ...copy.textBody(ttl),
     "",
-    resetUrl,
+    url,
     "",
     copy.textFooter,
     "",
@@ -56,8 +60,8 @@ export function buildResetEmailText({ copy, name, resetUrl, ttl }: ResetEmailCon
   ].join("\n");
 }
 
-export function buildResetEmailHtml({ copy, name, resetUrl, ttl }: ResetEmailContent) {
-  const safeUrl = escapeHtml(resetUrl);
+export function buildEmailHtml({ copy, name, url, ttl }: EmailContent) {
+  const safeUrl = escapeHtml(url);
   const logoUrl = `${SITE_URL}/email-logo.png`;
   const align = copy.dir === "rtl" ? "text-align:right;" : "";
   const noteEdge = copy.dir === "rtl" ? "right" : "left";

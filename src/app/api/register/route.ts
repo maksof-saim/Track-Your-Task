@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validation";
-import { isAdminEmail } from "@/lib/admin";
+import { createEmailVerificationToken } from "@/lib/email-verification";
+import { sendVerificationEmail } from "@/lib/email";
 import { allowRequest, getClientIp, hashKey } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
@@ -34,9 +35,30 @@ export async function POST(request: Request) {
   }
 
   const passwordHash = await hash(password, 10);
-  await prisma.user.create({
-    data: { name, email, passwordHash, role: isAdminEmail(email) ? "ADMIN" : "USER" },
+
+  // Registration never grants the admin role. The configured admin address only
+  // becomes an administrator after its owner proves control of the inbox.
+  const user = await prisma.user.create({
+    data: { name, email, passwordHash, role: "USER" },
+    select: { id: true, name: true, locale: true },
   });
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  const baseUrl = (process.env.APP_URL ?? new URL(request.url).origin).replace(/\/+$/, "");
+  let verifyUrl: string | undefined;
+
+  try {
+    verifyUrl = `${baseUrl}/verify-email?token=${createEmailVerificationToken(user.id)}`;
+    await sendVerificationEmail({ to: email, name: user.name, url: verifyUrl, locale: user.locale });
+  } catch (error) {
+    // The account exists either way; the link can be sent again from the account page.
+    console.error("Verification email failed", error);
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      ...(process.env.NODE_ENV !== "production" && verifyUrl ? { developmentVerifyUrl: verifyUrl } : {}),
+    },
+    { status: 201 },
+  );
 }

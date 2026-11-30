@@ -24,6 +24,7 @@ const limiters = {
     registerIp: createLimiter("register-ip", 10, "1 h"),
     forgotIp: createLimiter("forgot-ip", 10, "1 h"),
     forgotEmail: createLimiter("forgot-email", 3, "1 h"),
+    verifyEmail: createLimiter("verify-email", 3, "1 h"),
 } as const;
 
 export type LimiterName = keyof typeof limiters;

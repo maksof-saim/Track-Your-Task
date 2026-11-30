@@ -5,13 +5,16 @@ import { authConfig } from "@/lib/auth.config";
 const { auth } = NextAuth(authConfig);
 
 const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/reset-password"];
+// The verification link must open even for a signed-in user, so it is public
+// without sending signed-in visitors away from it.
+const VERIFY_PAGES = ["/verify-email"];
 const PUBLIC_PAGES = ["/", "/privacy", "/terms", "/offline"];
 const PUBLIC_PREFIXES = ["/tools"];
 
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;
   const isLoggedIn = !!req.auth;
-  const isAuthPage = AUTH_PAGES.includes(pathname);
+  const isAuthPage = AUTH_PAGES.includes(pathname) || VERIFY_PAGES.includes(pathname);
   const isPublicPage =
     PUBLIC_PAGES.includes(pathname) ||
     PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

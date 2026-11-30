@@ -1,5 +1,6 @@
 import type { NextAuthConfig } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { isAdminEmail } from "@/lib/admin";
 
 // A signed-in session is re-checked against the database at most this often.
 const SESSION_CHECK_MS = 60 * 1000;
@@ -11,7 +12,7 @@ export const authConfig = {
   },
   providers: [],
   callbacks: {
-    jwt: async ({ token, user }) => {
+    jwt: async ({ token, user, account }) => {
       if (user) {
         token.id = user.id;
         token.role = user.role ?? "USER";
@@ -19,11 +20,19 @@ export const authConfig = {
           if (user.id) {
             const record = await prisma.user.findUnique({
               where: { id: user.id },
-              select: { sessionVersion: true, role: true, locale: true },
+              select: { id: true, email: true, sessionVersion: true, role: true, locale: true },
             });
             if (record) {
+              let role = record.role;
+              // Google has already proved the person controls this inbox, so the
+              // configured admin address can be trusted here. A password sign-up
+              // still has to prove it by opening the verification email first.
+              if (account?.provider === "google" && role !== "ADMIN" && isAdminEmail(record.email)) {
+                await prisma.user.update({ where: { id: record.id }, data: { role: "ADMIN" } });
+                role = "ADMIN";
+              }
               token.sv = record.sessionVersion;
-              token.role = record.role;
+              token.role = role;
               token.locale = record.locale;
             }
           }

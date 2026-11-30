@@ -54,6 +54,14 @@ export const ur: Dictionary = {
     deleted: "آپ کا اکاؤنٹ حذف ہو گیا",
     deleteFail: "اکاؤنٹ حذف نہیں ہو سکا",
     deleteFailHint: "براہ کرم اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+    emailStatus: "ای میل کی حالت",
+    emailVerified: "تصدیق شدہ",
+    emailUnverified: "غیر تصدیق شدہ",
+    resendVerification: "تصدیقی لنک بھیجیں",
+    resendingVerification: "بھیجا جا رہا ہے...",
+    verificationSent: "تصدیقی ای میل بھیج دی گئی",
+    verificationSentHint: "اپنا ان باکس اور اسپام فولڈر دیکھیں۔",
+    verificationFailed: "تصدیقی ای میل نہیں بھیجی جا سکی",
   },
   common: {
     previous: "پچھلا",
@@ -547,6 +555,35 @@ export const ur: Dictionary = {
         return `${minutes} منٹ`;
       },
     },
+    verify: {
+      lang: "ur",
+      dir: "rtl",
+      subject: "اپنی Track Your Amaal ای میل کی تصدیق کریں",
+      preview: (ttl: string) => `اپنا ای میل پتہ تصدیق کریں۔ یہ لنک ${ttl} کے لیے کارآمد ہے۔`,
+      heading: "اپنی ای میل کی تصدیق کریں",
+      greeting: (name: string) => `السلام علیکم ${name || "صاحب"}،`,
+      intro: (ttl: string) =>
+        `Track Your Amaal اکاؤنٹ بنانے کا شکریہ۔ براہ کرم اس ای میل پتے کی تصدیق کریں تاکہ ہمیں معلوم ہو کہ یہ آپ ہی کا ہے۔ یہ لنک ${ttl} کے لیے کارآمد ہے۔`,
+      button: "ای میل کی تصدیق کریں",
+      fallbackHint: "اگر بٹن کام نہ کرے تو یہ لنک براؤزر میں پیسٹ کریں:",
+      securityNote:
+        "اگر آپ نے یہ اکاؤنٹ نہیں بنایا تو اس ای میل کو نظر انداز کر دیں۔ اس ان باکس تک رسائی رکھنے والا ہی اسے تصدیق کر سکتا ہے۔",
+      textBody: (ttl: string) => [
+        "Track Your Amaal اکاؤنٹ بنانے کا شکریہ۔",
+        `اپنے ای میل پتے کی تصدیق کے لیے نیچے دیا گیا لنک استعمال کریں (${ttl} کے لیے کارآمد):`,
+      ],
+      textFooter: "اگر آپ نے یہ اکاؤنٹ نہیں بنایا تو اس ای میل کو نظر انداز کر دیں۔",
+      footerTagline: "روزانہ نماز اور ذکر کا ریکارڈ",
+      footerNote: "یہ خودکار پیغام ہے، براہِ کرم جواب نہ دیں۔",
+      ttl: (ms: number) => {
+        const minutes = Math.max(1, Math.round(ms / 60000));
+        if (minutes >= 60 && minutes % 60 === 0) {
+          const hours = minutes / 60;
+          return hours === 1 ? "1 گھنٹہ" : `${hours} گھنٹے`;
+        }
+        return `${minutes} منٹ`;
+      },
+    },
   },
   auth: {
     signInTitle: "سائن ان",
@@ -608,6 +645,18 @@ export const ur: Dictionary = {
     passwordsDoNotMatch: "پاس ورڈ مماثل نہیں ہیں",
     resetLink: "پاس ورڈ ری سیٹ کریں",
     resetLinkInvalid: "ری سیٹ لنک درست نہیں ہے",
+    verifyTitle: "ای میل کی تصدیق",
+    verifying: "آپ کی ای میل کی تصدیق ہو رہی ہے...",
+    verifySentTitle: "اپنا ان باکس دیکھیں",
+    verifySentBody: "ہم نے آپ کے ای میل پتے پر تصدیقی لنک بھیج دیا ہے۔ تصدیق کے لیے اسے کھولیں۔",
+    verifySentHint: "اگر چند منٹ میں ای میل نہ آئے تو اپنا اسپام یا جنک فولڈر دیکھیں۔",
+    verifySuccessTitle: "ای میل تصدیق ہو گئی",
+    verifySuccessBody: "شکریہ۔ آپ کا ای میل پتہ اب تصدیق شدہ ہے۔",
+    verifyFailedTitle: "یہ لنک تصدیق نہیں ہو سکا",
+    verifyFailedBody:
+      "لنک کی مدت ختم ہو گئی ہو یا وہ پہلے استعمال ہو چکا ہو۔ سائن ان کریں اور اکاؤنٹ صفحے سے نیا لنک بھیجیں۔",
+    verifyGoDashboard: "ڈیش بورڈ پر جائیں",
+    verifyGoSignIn: "سائن ان پر جائیں",
   },
   admin: {
     panel: "ایڈمن پینل",

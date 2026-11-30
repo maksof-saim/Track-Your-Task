@@ -13,7 +13,14 @@ export async function GET() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { name: true, email: true, role: true, createdAt: true, passwordHash: true },
+    select: {
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+      passwordHash: true,
+      emailVerified: true,
+    },
   });
   if (!user) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -25,6 +32,7 @@ export async function GET() {
     role: user.role,
     createdAt: user.createdAt.toISOString(),
     hasPassword: Boolean(user.passwordHash),
+    emailVerified: Boolean(user.emailVerified),
   });
 }
 
