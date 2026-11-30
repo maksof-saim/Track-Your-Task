@@ -14,12 +14,15 @@ const PUBLIC_PREFIXES = ["/tools"];
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;
   const isLoggedIn = !!req.auth;
-  const isAuthPage = AUTH_PAGES.includes(pathname) || VERIFY_PAGES.includes(pathname);
+  const isSignInPage = AUTH_PAGES.includes(pathname);
+  const isAuthPage = isSignInPage || VERIFY_PAGES.includes(pathname);
   const isPublicPage =
     PUBLIC_PAGES.includes(pathname) ||
     PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
-  if (isLoggedIn && (isAuthPage || pathname === "/")) {
+  // A signed-in user must still be able to open the verification link; only the
+  // sign-in pages themselves send them on to the dashboard.
+  if (isLoggedIn && (isSignInPage || pathname === "/")) {
     return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
   }
 
