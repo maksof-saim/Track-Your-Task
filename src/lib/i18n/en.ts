@@ -98,6 +98,7 @@ export const en = {
       jamaat: "Jamaat",
       infradi: "Infradi",
       qaza: "Qaza",
+      custom: "Zikr / Tilawat / Hifazat",
       empty: "Khali",
     },
   },
