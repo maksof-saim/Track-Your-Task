@@ -28,6 +28,7 @@ export async function GET() {
     const customZikrs = await prisma.customZikr.findMany({ where: { userId } });
     const customTilawats = await prisma.customTilawat.findMany({ where: { userId } });
     const customHifazats = await prisma.customHifazat.findMany({ where: { userId } });
+    const quranProgress = await prisma.quranProgress.findMany({ where: { userId }, orderBy: { surah: "asc" } });
 
     const data = {
         exportedAt: new Date().toISOString(),
@@ -63,6 +64,12 @@ export async function GET() {
         customZikrs: customZikrs.map((item) => ({ id: item.id, name: item.name, hasCount: item.hasCount })),
         customTilawats: customTilawats.map((item) => ({ id: item.id, name: item.name })),
         customHifazats: customHifazats.map((item) => ({ id: item.id, name: item.name, hint: item.hint })),
+        quranProgress: quranProgress.map((item) => ({
+            surah: item.surah,
+            status: item.status,
+            lastAyah: item.lastAyah,
+            memorized: item.memorized,
+        })),
     };
 
     return new NextResponse(JSON.stringify(data, null, 2), {
