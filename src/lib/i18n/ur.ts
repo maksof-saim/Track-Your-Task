@@ -830,7 +830,7 @@ export const ur: Dictionary = {
     removeButton: "حذف",
     saveButton: {
       saving: "محفوظ ہو رہا ہے...",
-      saved: (title: string) => `${title} محفوظ ہو گیا`,
+      saved: (title: string) => `${title} محفوظ کریں`,
     },
     customHeadingTilawat: "میری تلاوت",
     addCustomPlaceholderTilawat: "اپنی تلاوت کا نام",
