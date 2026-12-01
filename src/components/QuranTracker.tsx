@@ -12,6 +12,7 @@ type Row = {
   status: Status;
   lastAyah: number | null;
   memorized: boolean;
+  updatedAt: string | null;
 };
 
 type Filter = "ALL" | Status | "MEMORIZED";
@@ -21,6 +22,7 @@ const emptyRow = (surah: number): Row => ({
   status: "NOT_STARTED",
   lastAyah: null,
   memorized: false,
+  updatedAt: null,
 });
 
 const badgeClass = (status: Status) => {
@@ -34,6 +36,7 @@ const SurahRow = memo(function SurahRow({
   row,
   pending,
   hasRecord,
+  highlighted,
   draft,
   onStatus,
   onMemorized,
@@ -45,6 +48,7 @@ const SurahRow = memo(function SurahRow({
   row: Row;
   pending: boolean;
   hasRecord: boolean;
+  highlighted: boolean;
   draft: string | undefined;
   onStatus: (surah: number, status: Status) => void;
   onMemorized: (surah: number, memorized: boolean) => void;
@@ -56,9 +60,12 @@ const SurahRow = memo(function SurahRow({
 
   return (
     <li
-      className={`rounded-xl border bg-surface p-3 transition-opacity sm:p-3.5 ${
+      id={`surah-${row.surah}`}
+      className={`scroll-mt-24 rounded-xl border bg-surface p-3 transition-opacity sm:p-3.5 ${
         pending ? "opacity-60" : ""
-      } ${row.status === "COMPLETED" ? "border-primary-300/70" : "border-border"}`}
+      } ${row.status === "COMPLETED" ? "border-primary-300/70" : "border-border"} ${
+        highlighted ? "ring-2 ring-primary-300" : ""
+      }`}
     >
       <div className="flex items-center gap-3">
         <span
@@ -148,6 +155,14 @@ export default function QuranTracker() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [highlighted, setHighlighted] = useState<number | null>(null);
+  const highlightTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimer.current) window.clearTimeout(highlightTimer.current);
+    };
+  }, []);
 
   const rowsRef = useRef<Row[]>([]);
   const draftsRef = useRef<Record<number, string>>({});
@@ -194,7 +209,7 @@ export default function QuranTracker() {
     async (surah: number, patch: Partial<Pick<Row, "status" | "lastAyah" | "memorized">>) => {
       const before = rowsRef.current.find((row) => row.surah === surah);
       if (!before) return;
-      const next = { ...before, ...patch };
+      const next = { ...before, ...patch, updatedAt: new Date().toISOString() };
       setRows((prev) => prev.map((row) => (row.surah === surah ? next : row)));
       setSaving((prev) => new Set(prev).add(surah));
 
@@ -286,6 +301,39 @@ export default function QuranTracker() {
     [t],
   );
 
+  const jumpTo = useCallback((surah: number, focusAyah: boolean) => {
+    setSearch("");
+    setFilter("ALL");
+    setHighlighted(surah);
+    if (highlightTimer.current) window.clearTimeout(highlightTimer.current);
+    highlightTimer.current = window.setTimeout(() => setHighlighted(null), 2600);
+
+    window.setTimeout(() => {
+      const element = document.getElementById(`surah-${surah}`);
+      if (!element) return;
+      // The app shell scrolls the window, so compute the offset directly instead
+      // of relying on scrollIntoView (the body is also a scroll container).
+      const top = element.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, top) });
+      if (focusAyah) {
+        element.querySelector<HTMLInputElement>('input[type="number"]')?.focus({ preventScroll: true });
+      }
+    }, 80);
+  }, []);
+
+  const resume = useMemo(() => {
+    const inProgress = rows.filter((row) => row.status === "IN_PROGRESS");
+    if (inProgress.length === 0) return null;
+    return inProgress.reduce((latest, row) =>
+      (row.updatedAt ?? "") > (latest.updatedAt ?? "") ? row : latest,
+    );
+  }, [rows]);
+
+  const nextUnread = useMemo(
+    () => rows.find((row) => row.status === "NOT_STARTED") ?? null,
+    [rows],
+  );
+
   const summary = useMemo(() => {
     let ayahsDone = 0;
     let completed = 0;
@@ -359,6 +407,63 @@ export default function QuranTracker() {
         </p>
       </div>
 
+      {!loading && !loadError && (resume || nextUnread) && (
+        <div className="mb-4 space-y-3 rounded-xl border border-border bg-surface p-3.5 sm:p-4">
+          {resume && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium uppercase tracking-wide text-foreground/50">
+                  {t.quran.resume.title}
+                </p>
+                <p className="mt-0.5 truncate text-sm font-medium text-foreground">
+                  {resume.lastAyah
+                    ? t.quran.resume.at(
+                        SURAHS[resume.surah - 1].name,
+                        resume.lastAyah,
+                        SURAHS[resume.surah - 1].ayahs,
+                      )
+                    : t.quran.resume.noAyah(SURAHS[resume.surah - 1].name)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpTo(resume.surah, true)}
+                className="shrink-0 rounded-lg bg-primary-500 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-primary-600"
+              >
+                {t.quran.resume.continue}
+              </button>
+            </div>
+          )}
+
+          {nextUnread && (
+            <div
+              className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${
+                resume ? "border-t border-border/60 pt-3" : ""
+              }`}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium uppercase tracking-wide text-foreground/50">
+                  {t.quran.resume.nextUnread}
+                </p>
+                <p className="mt-0.5 truncate text-sm font-medium text-foreground">
+                  {SURAHS[nextUnread.surah - 1].name}
+                  <span className="ms-1.5 text-xs font-normal text-foreground/45">
+                    {t.quran.ayahs(SURAHS[nextUnread.surah - 1].ayahs)}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpTo(nextUnread.surah, false)}
+                className="shrink-0 rounded-lg border border-primary-300 bg-primary-50 px-3.5 py-2 text-xs font-medium text-primary-600 transition-colors hover:bg-primary-100"
+              >
+                {t.quran.resume.go}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <input
           type="search"
@@ -407,6 +512,7 @@ export default function QuranTracker() {
               row={row}
               pending={saving.has(row.surah)}
               hasRecord={saved.has(row.surah)}
+              highlighted={highlighted === row.surah}
               draft={drafts[row.surah]}
               onStatus={handleStatus}
               onMemorized={handleMemorized}
