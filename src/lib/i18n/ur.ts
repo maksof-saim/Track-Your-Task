@@ -210,7 +210,8 @@ export const ur: Dictionary = {
     subtitle: "دیکھیں کہ آپ نے کون سی سورتیں پڑھیں اور یاد کیں",
     overall: "مجموعی پیش رفت",
     ayahsDone: (done: number, total: number) => `${total} میں سے ${done} آیات`,
-    surahsDone: (done: number, total: number) => `${total} میں سے ${done} سورتیں مکمل`,
+    surahsDone: (done: number, total: number) =>
+      done === 1 ? `${total} میں سے 1 سورت مکمل` : `${total} میں سے ${done} سورتیں مکمل`,
     memorizedCount: (count: number) => `${count} یاد شدہ`,
     searchPlaceholder: "سورت کا نام یا نمبر تلاش کریں",
     filterLabel: "دکھائیں",
@@ -233,6 +234,7 @@ export const ur: Dictionary = {
     ayahs: (count: number) => `${count} آیات`,
     loading: "آپ کی پیش رفت لوڈ ہو رہی ہے...",
     noResults: "اس تلاش سے کوئی سورت نہیں ملی",
+    retry: "دوبارہ کوشش کریں",
     clear: "ریکارڈ ہٹائیں",
     clearConfirm: (name: string) => `${name} کی محفوظ پیش رفت ہٹا دیں؟`,
     toast: {

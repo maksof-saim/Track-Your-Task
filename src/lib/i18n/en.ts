@@ -233,6 +233,7 @@ export const en = {
     ayahs: (count: number) => `${count} ayahs`,
     loading: "Loading your progress...",
     noResults: "No surah matches this search",
+    retry: "Try again",
     clear: "Clear",
     clearConfirm: (name: string) => `Clear your saved progress for ${name}?`,
     toast: {

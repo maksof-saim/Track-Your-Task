@@ -143,6 +143,8 @@ export default function QuranTracker() {
   const [saved, setSaved] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [drafts, setDrafts] = useState<Record<number, string>>({});
@@ -158,6 +160,7 @@ export default function QuranTracker() {
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
 
     fetch("/api/quran")
       .then((res) => {
@@ -170,10 +173,11 @@ export default function QuranTracker() {
         const bySurah = new Map(items.map((item) => [item.surah, item]));
         setRows(SURAHS.map((meta) => bySurah.get(meta.number) ?? emptyRow(meta.number)));
         setSaved(new Set(items.map((item) => item.surah)));
+        setLoadError(false);
       })
       .catch(() => {
         if (cancelled) return;
-        toast.error(t.quran.toast.loadFail, { description: t.quran.toast.loadFailHint });
+        setLoadError(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -184,7 +188,7 @@ export default function QuranTracker() {
     };
     // The dictionary is stable for the life of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reloadToken]);
 
   const save = useCallback(
     async (surah: number, patch: Partial<Pick<Row, "status" | "lastAyah" | "memorized">>) => {
@@ -380,6 +384,18 @@ export default function QuranTracker() {
 
       {loading ? (
         <p className="py-10 text-center text-sm text-foreground/60">{t.quran.loading}</p>
+      ) : loadError ? (
+        <div className="rounded-xl border border-border bg-surface p-6 text-center">
+          <p className="text-sm font-medium text-foreground">{t.quran.toast.loadFail}</p>
+          <p className="mt-1 text-xs text-foreground/55">{t.quran.toast.loadFailHint}</p>
+          <button
+            type="button"
+            onClick={() => setReloadToken((value) => value + 1)}
+            className="mt-4 rounded-lg bg-primary-500 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-primary-600"
+          >
+            {t.quran.retry}
+          </button>
+        </div>
       ) : visible.length === 0 ? (
         <p className="py-10 text-center text-sm text-foreground/60">{t.quran.noResults}</p>
       ) : (
