@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PRAYERS, formatDisplayDate, formatWeekday, isFriday, todayISO } from "@/lib/prayerMeta";
+import { SURAHS } from "@/lib/quranMeta";
 import { ChartIcon, PrayerIcon, TasbihIcon, BookIcon, ShieldIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -27,6 +28,14 @@ type Analytics = {
   tilawatTarget: number;
   hifazatToday: number;
   hifazatTarget: number;
+};
+
+type QuranSummary = {
+  completedSurahs: number;
+  memorizedSurahs: number;
+  ayahsDone: number;
+  totalAyahs: number;
+  percent: number;
 };
 
 const CELL_STYLES: Record<string, string> = {
@@ -63,6 +72,7 @@ export default function DashboardPage() {
   const prayerLabel = (key: (typeof PRAYERS)[number]["key"], iso: string) =>
     key === "DHUHR" && isFriday(iso) ? t.meta.prayers.JUMMAH : t.meta.prayers[key];
   const [data, setData] = useState<Analytics | null>(null);
+  const [quran, setQuran] = useState<QuranSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -78,6 +88,12 @@ export default function DashboardPage() {
       .catch(() => {
         if (!cancelled) setLoading(false);
       });
+    fetch("/api/quran")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((result) => {
+        if (!cancelled && result?.summary) setQuran(result.summary as QuranSummary);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -119,6 +135,17 @@ export default function DashboardPage() {
           label={loading ? "..." : t.dashboard.todayHifazat}
           value={data ? `${data.hifazatToday}/${data.hifazatTarget}` : "—"}
           accent="gold"
+        />
+        <StatCard
+          href="/quran"
+          icon={<BookIcon className="h-5 w-5" />}
+          label={quran ? t.quran.title : "..."}
+          value={quran ? `${((quran.ayahsDone / quran.totalAyahs) * 100).toFixed(1)}%` : "—"}
+          hint={
+            quran
+              ? `${t.quran.surahsDone(quran.completedSurahs, SURAHS.length)} · ${t.quran.memorizedCount(quran.memorizedSurahs)}`
+              : undefined
+          }
         />
         <StatCard
           icon={<ChartIcon className="h-5 w-5" />}
@@ -249,12 +276,14 @@ function StatCard({
   icon,
   label,
   value,
+  hint,
   href,
   accent = "primary",
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
+  hint?: string;
   href?: string;
   accent?: "primary" | "gold";
 }) {
@@ -271,6 +300,7 @@ function StatCard({
 
       <p className="text-lg font-semibold text-foreground">{value}</p>
       <p className="text-xs text-foreground/50">{label}</p>
+      {hint ? <p className="mt-0.5 text-[11px] text-foreground/40">{hint}</p> : null}
     </>
   );
 
