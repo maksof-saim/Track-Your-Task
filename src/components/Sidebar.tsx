@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/prayer", labelKey: "namaz", icon: PrayerIcon },
   { href: "/zikr", labelKey: "azkaar", icon: TasbihIcon },
   { href: "/tilawat", labelKey: "tilawat", icon: BookIcon },
+  { href: "/quran", labelKey: "quran", icon: BookIcon },
   { href: "/hifazat", labelKey: "hifazat", icon: ShieldIcon },
   { href: "/read", labelKey: "read", icon: BookIcon },
 ] as const;

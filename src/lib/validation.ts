@@ -155,3 +155,21 @@ export const checklistDeleteSchema = z
     (data) => [data.item, data.customId, data.clearAll].filter(Boolean).length === 1,
     { message: "Provide exactly one of item, customId or clearAll" },
   );
+
+export const QURAN_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "COMPLETED"] as const;
+
+export const quranProgressSchema = z
+  .object({
+    surah: z.number().int().min(1, "Invalid surah").max(114, "Invalid surah"),
+    status: z.enum(QURAN_STATUSES).optional(),
+    lastAyah: z.number().int().min(0).max(286).nullish(),
+    memorized: z.boolean().optional(),
+  })
+  .refine(
+    (data) => data.status !== undefined || data.lastAyah !== undefined || data.memorized !== undefined,
+    { message: "Nothing to update" },
+  );
+
+export const quranDeleteSchema = z.object({
+  surah: z.number().int().min(1, "Invalid surah").max(114, "Invalid surah"),
+});
