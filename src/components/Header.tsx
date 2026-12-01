@@ -30,7 +30,7 @@ export default function Header({ userName }: { userName: string }) {
 
           <Link href="/dashboard" className="flex min-w-0 items-center">
             <img
-              src="/logo-horizontal-white.png"
+              src="/logo-horizontal-white.svg"
               alt="Track Your Amaal"
               className="h-9 w-auto shrink-0"
             />
