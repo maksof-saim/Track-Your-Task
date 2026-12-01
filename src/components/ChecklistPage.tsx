@@ -65,14 +65,14 @@ export default function ChecklistPage({
     TILAWAT: {
       path: "/api/custom/tilawats",
       listKey: "customTilawats",
-      heading: t.checklist.customHeadingTilawat ?? "My tilawat",
-      placeholder: t.checklist.addCustomPlaceholderTilawat ?? "Name of your tilawat",
+      heading: t.checklist.customHeadingTilawat ?? "My recitation items",
+      placeholder: t.checklist.addCustomPlaceholderTilawat ?? "Name of your recitation item",
     },
     HIFAZAT: {
       path: "/api/custom/hifazats",
       listKey: "customHifazats",
-      heading: t.checklist.customHeadingHifazat ?? "My hifazat",
-      placeholder: t.checklist.addCustomPlaceholderHifazat ?? "Name of your hifazat item",
+      heading: t.checklist.customHeadingHifazat ?? "My self-review items",
+      placeholder: t.checklist.addCustomPlaceholderHifazat ?? "Name of your self-review item",
     },
   }[section];
   const today = useToday();
