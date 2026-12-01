@@ -37,6 +37,7 @@ export async function GET() {
       status: record.status,
       lastAyah: record.lastAyah,
       memorized: record.memorized,
+      updatedAt: record.updatedAt.toISOString(),
     })),
     summary: {
       completedSurahs,
