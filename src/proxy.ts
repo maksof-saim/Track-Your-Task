@@ -20,6 +20,26 @@ const LOCALE_PAGES = ["/", "/privacy", "/terms"];
 const LOCALE_PREFIXES = ["/tools"];
 // Public fallback the service worker serves offline; it must not redirect.
 const OTHER_PUBLIC_PAGES = ["/offline"];
+// Pages that render the signed-in app, so they are the only ones worth sending a
+// signed-out visitor to /login for.
+const APP_PAGES = [
+  "/dashboard",
+  "/prayer",
+  "/zikr",
+  "/tilawat",
+  "/quran",
+  "/hifazat",
+  "/read",
+  "/settings",
+];
+const APP_PREFIXES = ["/admin"];
+
+function isAppPage(path: string): boolean {
+  return (
+    APP_PAGES.includes(path) ||
+    APP_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
+  );
+}
 
 function isLocalizedPage(pathname: string): boolean {
   return (
@@ -50,6 +70,12 @@ export default auth((req) => {
     // fetch() as an HTML 200 and look like success.
     if (path.startsWith("/api/")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // A page the app does not have is a 404, not a detour through the sign-in
+    // page: crawlers would otherwise treat every typo as a real, guarded page.
+    if (!isAppPage(path)) {
+      return NextResponse.next();
     }
 
     const loginUrl = new URL("/login", origin);
