@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { isAdminEmail } from "@/lib/admin";
 import { readEmailVerificationToken } from "@/lib/email-verification";
 
 export async function POST(request: Request) {
@@ -29,12 +28,6 @@ export async function POST(request: Request) {
     where: { id: user.id },
     data: { emailVerified: new Date() },
   });
-
-  // The configured admin address only becomes an administrator after its owner
-  // proves control of the inbox, so registering that address is not enough.
-  if (isAdminEmail(user.email) && user.role !== "ADMIN") {
-    await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
-  }
 
   return NextResponse.json({ ok: true, alreadyVerified: Boolean(user.emailVerified) });
 }
