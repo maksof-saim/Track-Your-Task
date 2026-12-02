@@ -1,6 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { isAdminEmail } from "@/lib/admin";
 
 // A signed-in session is re-checked against the database at most this often.
 const SESSION_CHECK_MS = 60 * 1000;
@@ -12,7 +11,7 @@ export const authConfig = {
   },
   providers: [],
   callbacks: {
-    jwt: async ({ token, user, account }) => {
+    jwt: async ({ token, user }) => {
       if (user) {
         token.id = user.id;
         token.role = user.role ?? "USER";
@@ -30,17 +29,11 @@ export const authConfig = {
               },
             });
             if (record) {
-              let role = record.role;
-              // The configured admin address is trusted once its owner has proved
-              // control of the inbox, either by verifying the address or by signing
-              // in with Google. A password sign-up alone is never enough.
-              const provedInbox = Boolean(record.emailVerified) || account?.provider === "google";
-              if (provedInbox && role !== "ADMIN" && isAdminEmail(record.email)) {
-                await prisma.user.update({ where: { id: record.id }, data: { role: "ADMIN" } });
-                role = "ADMIN";
-              }
+              // The database is the only source of truth for the role. Nothing is
+              // promoted automatically here, so an administrator who was demoted in
+              // the database stays a normal user after signing in again.
               token.sv = record.sessionVersion;
-              token.role = role;
+              token.role = record.role;
               token.locale = record.locale;
             }
           }
@@ -78,14 +71,7 @@ export const authConfig = {
         if (record.sessionVersion !== tokenVersion) return null;
 
         token.sv = tokenVersion;
-        // Accounts that verified this address before the role rule existed become
-        // administrators here, so an existing owner account repairs itself.
-        if (record.emailVerified && record.role !== "ADMIN" && isAdminEmail(record.email)) {
-          await prisma.user.update({ where: { id: record.id }, data: { role: "ADMIN" } });
-          token.role = "ADMIN";
-        } else {
-          token.role = record.role;
-        }
+        token.role = record.role;
         token.locale = record.locale;
         token.checkedAt = now;
       } catch (error) {
