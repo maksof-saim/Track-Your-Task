@@ -13,6 +13,8 @@ const DESCRIPTION =
   "Track your daily salah (jamaat, individual or qaza), dhikr, Quran reading and self-accountability in one simple tracker. Start in a minute.";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+
   return {
     metadataBase: new URL(SITE_URL),
     title: { absolute: TITLE },
@@ -21,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: TITLE,
       description: DESCRIPTION,
-      url: "/",
+      // The canonical page is /en or /ur, so the shared link must point there too.
+      url: localePath(locale, "/"),
       siteName: "Track Your Amaal",
       type: "website",
     },

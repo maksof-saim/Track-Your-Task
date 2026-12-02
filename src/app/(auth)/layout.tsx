@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { getLocale } from "@/lib/i18n/server";
 import { localeDir } from "@/lib/i18n/config";
+import { SITE_URL } from "@/lib/site";
+
+// Sign-in, sign-up and password pages are only useful to a signed-out visitor,
+// so they stay out of the index while the links on them still get followed.
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  robots: { index: false, follow: true },
+};
 
 export default async function AuthLayout({
   children,
