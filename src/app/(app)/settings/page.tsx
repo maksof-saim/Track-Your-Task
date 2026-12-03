@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { toast } from "sonner";
-import { saveLocale, useI18n } from "@/lib/i18n/client";
+import { useI18n, useLocaleSwitch } from "@/lib/i18n/client";
 import { LOCALE_LABELS, LOCALES, type Locale } from "@/lib/i18n/config";
 
 type Account = {
@@ -17,8 +16,8 @@ type Account = {
 };
 
 export default function SettingsPage() {
-    const router = useRouter();
     const { locale, t } = useI18n();
+    const switchLocale = useLocaleSwitch();
     const [account, setAccount] = useState<Account | null>(null);
     const [loadError, setLoadError] = useState(false);
     const [confirmText, setConfirmText] = useState("");
@@ -46,8 +45,7 @@ export default function SettingsPage() {
 
     function changeLocale(next: Locale) {
         if (next === locale) return;
-        void saveLocale(next);
-        router.refresh();
+        switchLocale(next);
     }
 
     async function handleDelete(event: FormEvent) {

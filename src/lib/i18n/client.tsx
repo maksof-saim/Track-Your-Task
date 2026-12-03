@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { LOCALE_COOKIE, localeDir, type Locale } from "./config";
+import { useRouter } from "next/navigation";
+import { LOCALE_COOKIE, localeDir, localePath, splitLocalePath, type Locale } from "./config";
 import { getDictionary, type Dictionary } from "./dictionaries";
 
 type I18nValue = {
@@ -54,4 +55,32 @@ export async function saveLocale(locale: Locale) {
   } catch {
     // The cookie already switched this device, so a failed save is not fatal.
   }
+}
+
+/**
+ * Switches the signed-in app to the other language. A `/en/...` or `/ur/...` URL
+ * names its language, and the proxy resets the cookie to that prefix on every
+ * request, so refreshing such a page would silently keep it in the old
+ * language. Those pages move to the same page under the other prefix instead.
+ */
+export function useLocaleSwitch() {
+  const router = useRouter();
+  const { locale } = useI18n();
+
+  return (next: Locale = locale === "ur" ? "en" : "ur") => {
+    const current = splitLocalePath(window.location.pathname);
+    if (current && current.locale !== next) {
+      const target = `${localePath(next, current.path)}${window.location.search}`;
+      // A full load, so the server renders the new language and <html> with it.
+      // The save is best effort: a slow or failed request must not block the switch.
+      const saved = Promise.race([
+        saveLocale(next),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+      void saved.finally(() => window.location.assign(target));
+      return;
+    }
+    void saveLocale(next);
+    router.refresh();
+  };
 }
