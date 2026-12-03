@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { MosqueIcon, MenuIcon } from "@/components/icons";
 import LogoutButton from "@/components/LogoutButton";
 import { useSidebar } from "@/components/SidebarContext";
-import { saveLocale, useI18n } from "@/lib/i18n/client";
+import { useI18n, useLocaleSwitch } from "@/lib/i18n/client";
 import { LOCALE_LABELS } from "@/lib/i18n/config";
 
 export default function Header({ userName }: { userName: string }) {
   const { toggle } = useSidebar();
   const { t, locale } = useI18n();
-  const router = useRouter();
+  const switchLocale = useLocaleSwitch();
   const nextLocale = locale === "ur" ? "en" : "ur";
 
   return (
@@ -43,10 +42,7 @@ export default function Header({ userName }: { userName: string }) {
           </span>
           <button
             type="button"
-            onClick={() => {
-              void saveLocale(nextLocale);
-              router.refresh();
-            }}
+            onClick={() => switchLocale(nextLocale)}
             aria-label={LOCALE_LABELS[nextLocale]}
             title={LOCALE_LABELS[nextLocale]}
             lang={nextLocale}

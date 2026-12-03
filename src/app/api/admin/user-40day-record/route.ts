@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-// 7-day challenge period
+// 7-day challenge period (both ends inclusive, so the window is 7 days long).
 const CHALLENGE_START = "2026-11-06";
-const CHALLENGE_END = "2026-11-13";
+const CHALLENGE_END = "2026-11-12";
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CHALLENGE_DAYS =
+  Math.round((Date.parse(CHALLENGE_END) - Date.parse(CHALLENGE_START)) / DAY_MS) + 1;
 
 // Retry helper function for database operations
 async function withRetry<T>(
@@ -102,7 +105,7 @@ export async function GET(request: Request) {
   // Group records by date
   const recordsByDate = new Map<string, any>();
 
-  // Initialize all 7 days
+  // Initialize every day of the challenge
   const startDate = new Date(CHALLENGE_START);
   const endDate = new Date(CHALLENGE_END);
   const currentDate = new Date(startDate);
@@ -185,7 +188,7 @@ export async function GET(request: Request) {
     challengePeriod: {
       start: CHALLENGE_START,
       end: CHALLENGE_END,
-      totalDays: 7,
+      totalDays: CHALLENGE_DAYS,
     },
     records,
     stats: {
