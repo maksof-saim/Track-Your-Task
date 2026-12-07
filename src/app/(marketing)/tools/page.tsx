@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell from "@/components/SiteShell";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import { localeAlternates } from "@/lib/seo";
 import { localePath } from "@/lib/i18n/config";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const seo = getDictionary(await getLocale()).public.seo.tools;
+
   return {
     metadataBase: new URL(SITE_URL),
-    title: { absolute: `Tasbeeh Counter and Qaza Calculator – ${SITE_NAME}` },
-    description:
-      "Simple online tools for your daily worship: a digital tasbeeh counter and a Qaza prayer calculator. No sign-up needed.",
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: await localeAlternates("/tools"),
   };
 }

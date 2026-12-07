@@ -440,6 +440,39 @@ export const en = {
       createAccount: "Create an account",
       disclaimerTail: "to record your daily prayers and Qaza in Track Your Amaal.",
     },
+    // Per-language page metadata, so /ur pages show Urdu titles and descriptions
+    // in search results and shared links instead of the English ones.
+    seo: {
+      home: {
+        title: "Track Your Amaal – Salah, Dhikr & Quran Habit Tracker",
+        description:
+          "Track your daily salah (jamaat, individual or qaza), dhikr, Quran reading and self-accountability in one simple tracker. Start in a minute.",
+      },
+      tools: {
+        title: "Tasbeeh Counter and Qaza Calculator – Track Your Amaal",
+        description:
+          "Simple online tools for your daily worship: a digital tasbeeh counter and a Qaza prayer calculator. No sign-up needed.",
+      },
+      tasbeeh: {
+        title: "Online Tasbeeh Counter (Digital Tasbih) – Track Your Amaal",
+        description:
+          "A simple digital tasbeeh counter for dhikr. Tap to count, set a target such as 33, 99 or 100, and keep your count saved on your device. No sign-up needed.",
+      },
+      qaza: {
+        title: "Qaza Prayer Calculator – Missed Prayers – Track Your Amaal",
+        description:
+          "Estimate how many missed prayers you need to make up and how long it may take. A simple Qaza namaz calculator that works in your browser. No sign-up needed.",
+      },
+      privacy: {
+        title: "Privacy Policy – Track Your Amaal",
+        description:
+          "How Track Your Amaal collects, uses and protects your information, and the choices you have.",
+      },
+      terms: {
+        title: "Terms of Use – Track Your Amaal",
+        description: "The terms that apply when you use Track Your Amaal.",
+      },
+    },
   },
   privacy: {
     title: "Privacy Policy",

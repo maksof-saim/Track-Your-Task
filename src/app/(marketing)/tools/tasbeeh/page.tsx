@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/SiteShell";
 import TasbeehCounter from "@/components/TasbeehCounter";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const seo = getDictionary(await getLocale()).public.seo.tasbeeh;
+
   return {
     metadataBase: new URL(SITE_URL),
-    title: { absolute: `Online Tasbeeh Counter (Digital Tasbih) – ${SITE_NAME}` },
-    description:
-      "A simple digital tasbeeh counter for dhikr. Tap to count, set a target such as 33, 99 or 100, and keep your count saved on your device. No sign-up needed.",
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: await localeAlternates("/tools/tasbeeh"),
   };
 }

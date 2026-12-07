@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/SiteShell";
 import QazaCalculator from "@/components/QazaCalculator";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const seo = getDictionary(await getLocale()).public.seo.qaza;
+
   return {
     metadataBase: new URL(SITE_URL),
-    title: { absolute: `Qaza Prayer Calculator – Missed Prayers – ${SITE_NAME}` },
-    description:
-      "Estimate how many missed prayers you need to make up and how long it may take. A simple Qaza namaz calculator that works in your browser. No sign-up needed.",
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: await localeAlternates("/tools/qaza-calculator"),
   };
 }
