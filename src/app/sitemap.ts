@@ -14,6 +14,7 @@ const PAGES: SitemapPage[] = [
   { path: "/tools", changeFrequency: "monthly", priority: 0.8 },
   { path: "/tools/tasbeeh", changeFrequency: "monthly", priority: 0.8 },
   { path: "/tools/qaza-calculator", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/tools/namaz-tracker", changeFrequency: "monthly", priority: 0.9 },
   { path: "/guides", changeFrequency: "monthly", priority: 0.6 },
   ...GUIDES.map((guide) => ({
     path: `/guides/${guide.slug}`,

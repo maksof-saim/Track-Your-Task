@@ -23,6 +23,11 @@ export default async function ToolsPage() {
   const t = getDictionary(locale).public.tools;
 
   const tools = [
+    {
+      href: localePath(locale, "/tools/namaz-tracker"),
+      title: t.trackerTitle,
+      text: t.trackerText,
+    },
     { href: localePath(locale, "/tools/tasbeeh"), title: t.tasbeehTitle, text: t.tasbeehText },
     {
       href: localePath(locale, "/tools/qaza-calculator"),
@@ -36,7 +41,7 @@ export default async function ToolsPage() {
       <h1 className="text-3xl leading-tight font-bold text-[#084538] sm:text-4xl">{t.title}</h1>
       <p className="mt-3 max-w-2xl text-base leading-7 text-[#3a4a45]">{t.subtitle}</p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tools.map((tool) => (
           <Link
             key={tool.href}

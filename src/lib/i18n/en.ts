@@ -349,6 +349,8 @@ export const en = {
       tasbeehText: "Count your dhikr with one tap and keep your progress on your device.",
       qazaTitle: "Qaza Prayer Calculator",
       qazaText: "Estimate your missed prayers and plan how to make them up.",
+      trackerTitle: "Namaz Tracker Online",
+      trackerText: "Record your five prayers, keep a streak and see your whole week at a glance.",
       finalHeading: "Start tracking your amaal today",
       finalText:
         "Small, consistent deeds are beloved to Allah. Make them easy to see and easy to keep.",
@@ -363,9 +365,11 @@ export const en = {
       tasbeehTitle: "Online Tasbeeh Counter",
       tasbeehText:
         "Count your dhikr with one big tap button. Choose a target such as 33 or 100, and your progress stays saved on your device.",
-      qazaTitle: "Qaza Prayer Calculator",
-      qazaText:
-        "Estimate how many prayers you need to make up, and how long it may take at your own pace.",
+            qazaTitle: "Qaza Prayer Calculator",
+      qazaText: "Estimate how many prayers you need to make up, and how long it may take at your own pace.",
+      trackerTitle: "Namaz Tracker Online",
+      trackerText:
+        "Record all five daily prayers, dhikr, Quran recitation and self-review in one free tracker.",
     },
     tasbeeh: {
       title: "Online Tasbeeh Counter",
@@ -391,6 +395,106 @@ export const en = {
         "Each remaining day counts as five daily prayers, plus Witr if you include it.",
       ],
       note: "Nothing you enter is sent anywhere. The calculation happens in your browser.",
+    },
+    namazTracker: {
+      h1: "Namaz Tracker Online: Record All Five Daily Prayers",
+      intro:
+        "Track Your Amaal is a free namaz tracker that runs in your browser. Mark each of the five prayers as jamaat in the masjid, individual, or qaza, add the extra prayers you keep, and see your day and your last two weeks in one view — no download and no paper chart.",
+      ctaPrimary: "Create your free account",
+      ctaSecondary: "Open the Qaza calculator",
+      note: "Free to use. Works on phones, tablets and computers, in English and Urdu.",
+      featuresHeading: "What you can record",
+      features: [
+        {
+          title: "All five daily prayers",
+          text: "Fajr, Zuhr, Asr, Maghrib and Isha, each marked as jamaat, individual or qaza, including the prayers you still owe.",
+        },
+        {
+          title: "Extra and custom prayers",
+          text: "Add Jummah, Salat ul Tawbah, sunnah or any prayer of your own that you want to keep an eye on.",
+        },
+        {
+          title: "Dhikr, Quran and self-review",
+          text: "Count your daily adhkar, tick off recitation and Surah Yaseen, Waqiah, Mulk and Kahf, and keep a short daily self-review.",
+        },
+        {
+          title: "Streak and 14-day history",
+          text: "A prayer streak and a two-week view show where you are consistent and where the week slipped.",
+        },
+      ],
+      sections: [
+        {
+          heading: "How the namaz tracker works",
+          bullets: [
+            "Create a free account with your email — it takes under a minute.",
+            "Mark each prayer as you pray it, or fill in the whole day at night.",
+            "Choose a past date to record prayers you missed; future dates are not allowed.",
+            "Open Analytics to see today's prayers, your prayer streak and the last 14 days.",
+          ],
+        },
+        {
+          heading: "Why an online tracker beats a paper chart",
+          paragraphs: [
+            "A printed namaz tracker chart has one weakness: it is never with you at the moment you pray. An online tracker sits in the phone already in your pocket, updates the moment you tap, and keeps months of history without printing a new sheet.",
+            "It is also honest. If you marked a prayer by mistake, you can correct it, and the record shows the real pattern instead of the tidy version you remember.",
+          ],
+        },
+        {
+          heading: "Current prayers and qaza in one record",
+          paragraphs: [
+            "If prayers were missed, mark them as qaza next to today's prayers instead of keeping a separate notebook that gets lost. The Qaza calculator works out how many prayers are left from your dates and how long they take at your pace, and the guide explains how to plan them without dropping the five daily prayers.",
+          ],
+        },
+        {
+          heading: "Free, private and no app to install",
+          paragraphs: [
+            "The tracker runs in your browser, so there is nothing to download from an app store and nothing to update. Your record belongs to your account and is not shown to anyone else.",
+            "You can switch the whole site between English and Urdu, so the tracker, the guides and the tools all read in the language you prefer.",
+          ],
+        },
+      ],
+      faqs: [
+        {
+          question: "Is this namaz tracker free?",
+          answer:
+            "Yes. Creating an account is free, and the tasbeeh counter and qaza calculator work without an account at all.",
+        },
+        {
+          question: "Do I need to download an app?",
+          answer:
+            "No. The tracker runs in your browser on a phone, tablet or computer. Open the site, sign in, and your record is there.",
+        },
+        {
+          question: "Can I track qaza prayers as well?",
+          answer:
+            "Yes. Each prayer can be marked as qaza, and the free Qaza calculator estimates how many prayers are left and how long they take at the pace you choose.",
+        },
+        {
+          question: "Does it show a prayer streak?",
+          answer:
+            "Yes. Analytics shows your prayer streak together with today's prayers and a 14-day overview, so you can see consistency rather than guess at it.",
+        },
+        {
+          question: "Can I use the tracker in Urdu?",
+          answer:
+            "Yes. Use the language switch in the header to change the whole site — tracker, tools and guides — to Urdu, or open the /ur pages directly.",
+        },
+        {
+          question: "Can I record prayers for a past date?",
+          answer:
+            "Yes. Pick any past date to fill in what you prayed, which is useful if you record the day at night. Future dates cannot be selected.",
+        },
+        {
+          question: "Is my prayer record private?",
+          answer:
+            "Your record is tied to your account and is not published anywhere. Only you can see your prayers, dhikr, recitation and self-review.",
+        },
+      ],
+      cta: {
+        heading: "Start your namaz record today",
+        text: "Create a free account, mark today's five prayers, and see your streak from the very first day.",
+        button: "Create your free account",
+      },
     },
     guides: {
       nav: "Guides",
@@ -475,6 +579,11 @@ export const en = {
         title: "Qaza Prayer Calculator – Missed Prayers – Track Your Amaal",
         description:
           "Estimate how many missed prayers you need to make up and how long it may take. A simple Qaza namaz calculator that works in your browser. No sign-up needed.",
+      },
+      tracker: {
+        title: "Namaz Tracker Online – Free Salah Tracker for 5 Daily Prayers – Track Your Amaal",
+        description:
+          "A free online namaz tracker for all five daily prayers: mark jamaat, individual or qaza, keep a prayer streak and track dhikr, Quran and self-review in one place.",
       },
       guides: {
         title: "Guides for Daily Worship – Track Your Amaal",
