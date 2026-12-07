@@ -306,6 +306,7 @@ export const en = {
       getStarted: "Get started",
       createAccount: "Create account",
       tools: "Tools",
+      guides: "Guides",
       home: "Home",
       privacy: "Privacy Policy",
       terms: "Terms of Use",
@@ -391,6 +392,18 @@ export const en = {
       ],
       note: "Nothing you enter is sent anywhere. The calculation happens in your browser.",
     },
+    guides: {
+      nav: "Guides",
+      indexTitle: "Guides for your daily worship",
+      indexSubtitle:
+        "Practical, step-by-step guides on the things people ask about most: making up missed prayers, daily dhikr, staying consistent with salah and keeping a daily self-review.",
+      readGuide: "Read the guide",
+      faqHeading: "Frequently asked questions",
+      relatedHeading: "More guides",
+      breadcrumbHome: "Home",
+      breadcrumbGuides: "Guides",
+      updated: (date: string) => `Last updated: ${date}`,
+    },
     read: {
       readNow: "Read Now",
     },
@@ -462,6 +475,11 @@ export const en = {
         title: "Qaza Prayer Calculator – Missed Prayers – Track Your Amaal",
         description:
           "Estimate how many missed prayers you need to make up and how long it may take. A simple Qaza namaz calculator that works in your browser. No sign-up needed.",
+      },
+      guides: {
+        title: "Guides for Daily Worship – Track Your Amaal",
+        description:
+          "Practical guides on making up missed prayers, daily dhikr, praying consistently and daily self-review, in English and Urdu.",
       },
       privacy: {
         title: "Privacy Policy – Track Your Amaal",

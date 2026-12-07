@@ -17,7 +17,7 @@ const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/reset-password"
 const VERIFY_PAGES = ["/verify-email"];
 // Pages that exist in both languages and therefore have /en and /ur URLs.
 const LOCALE_PAGES = ["/", "/privacy", "/terms"];
-const LOCALE_PREFIXES = ["/tools"];
+const LOCALE_PREFIXES = ["/tools", "/guides"];
 // Public fallback the service worker serves offline; it must not redirect.
 const OTHER_PUBLIC_PAGES = ["/offline"];
 // Pages that render the signed-in app, so they are the only ones worth sending a
