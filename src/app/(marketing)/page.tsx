@@ -171,7 +171,14 @@ export default async function LandingPage() {
           <h2 className="mb-6 text-center text-xl font-bold text-balance text-[#084538] sm:mb-8 sm:text-2xl">
             {t.home.toolsHeading}
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Link
+              href={lp("/tools/namaz-tracker")}
+              className={`rounded-xl border border-[#e3dcc8] bg-white p-5 hover:border-[#b8963e] sm:p-6 ${focusRing}`}
+            >
+              <h3 className="mb-1 text-lg font-bold text-[#0b5d4b]">{t.home.trackerTitle}</h3>
+              <p className="text-base leading-7 text-[#4a5a55]">{t.home.trackerText}</p>
+            </Link>
             <Link
               href={lp("/tools/tasbeeh")}
               className={`rounded-xl border border-[#e3dcc8] bg-white p-5 hover:border-[#b8963e] sm:p-6 ${focusRing}`}
