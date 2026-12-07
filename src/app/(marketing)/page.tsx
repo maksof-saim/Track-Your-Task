@@ -8,27 +8,24 @@ import LocaleSwitch from "@/components/LocaleSwitch";
 import { localeAlternates } from "@/lib/seo";
 import { localePath } from "@/lib/i18n/config";
 
-const TITLE = "Track Your Amaal – Salah, Dhikr & Quran Habit Tracker";
-const DESCRIPTION =
-  "Track your daily salah (jamaat, individual or qaza), dhikr, Quran reading and self-accountability in one simple tracker. Start in a minute.";
-
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
+  const seo = getDictionary(locale).public.seo.home;
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: { absolute: TITLE },
-    description: DESCRIPTION,
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: await localeAlternates("/"),
     openGraph: {
-      title: TITLE,
-      description: DESCRIPTION,
+      title: seo.title,
+      description: seo.description,
       // The canonical page is /en or /ur, so the shared link must point there too.
       url: localePath(locale, "/"),
       siteName: "Track Your Amaal",
       type: "website",
     },
-    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+    twitter: { card: "summary_large_image", title: seo.title, description: seo.description },
   };
 }
 
@@ -39,13 +36,13 @@ export const viewport: Viewport = {
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8963e] focus-visible:ring-offset-2";
 
-function buildJsonLd(locale: string, url: string) {
+function buildJsonLd(locale: string, url: string, description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "Track Your Amaal",
     url,
-    description: DESCRIPTION,
+    description,
     applicationCategory: "LifestyleApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires a modern web browser",
@@ -57,7 +54,7 @@ export default async function LandingPage() {
   const locale = await getLocale();
   const t = getDictionary(locale).public;
   const lp = (path: string) => localePath(locale, path);
-  const jsonLd = buildJsonLd(locale, `${SITE_URL}${lp("/")}`);
+  const jsonLd = buildJsonLd(locale, `${SITE_URL}${lp("/")}`, t.seo.home.description);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#f6f3ea] pb-24 text-[#23302c] sm:pb-0">

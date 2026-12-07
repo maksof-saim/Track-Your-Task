@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import LegalBody from "@/components/LegalBody";
-import { LEGAL_UPDATED, SITE_NAME, SITE_URL } from "@/lib/site";
+import { LEGAL_UPDATED, SITE_URL } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const seo = getDictionary(await getLocale()).public.seo.privacy;
+
   return {
     metadataBase: new URL(SITE_URL),
-    title: { absolute: `Privacy Policy – ${SITE_NAME}` },
-    description:
-      "How Track Your Amaal collects, uses and protects your information, and the choices you have.",
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: await localeAlternates("/privacy"),
   };
 }
