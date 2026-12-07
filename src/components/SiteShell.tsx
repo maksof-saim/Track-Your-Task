@@ -23,6 +23,7 @@ export default async function SiteShell({
   const footerLinks = [
     { href: lp("/"), label: t.home },
     { href: lp("/tools"), label: t.tools },
+    { href: lp("/guides"), label: t.guides },
     { href: lp("/privacy"), label: t.privacy },
     { href: lp("/terms"), label: t.terms },
     { href: "/login", label: t.signIn },
