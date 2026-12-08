@@ -3,6 +3,12 @@ import { sitemapLanguages } from "@/lib/seo";
 import { LOCALES } from "@/lib/i18n/config";
 import { GUIDES } from "@/content/guides";
 
+/**
+ * Bump this whenever page content changes so search engines get a stable,
+ * truthful last-modified signal instead of a new timestamp on every build.
+ */
+const LAST_MODIFIED = new Date("2026-12-08T00:00:00.000Z");
+
 type SitemapPage = {
   path: string;
   changeFrequency: "monthly" | "yearly";
@@ -30,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const languages = sitemapLanguages(page.path);
     return LOCALES.map((locale) => ({
       url: languages[locale],
+      lastModified: LAST_MODIFIED,
       changeFrequency: page.changeFrequency,
       priority: page.priority,
       alternates: { languages },
