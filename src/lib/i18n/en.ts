@@ -500,7 +500,7 @@ export const en = {
       nav: "Guides",
       indexTitle: "Guides for your daily worship",
       indexSubtitle:
-        "Practical, step-by-step guides on the things people ask about most: making up missed prayers, daily dhikr, staying consistent with salah and keeping a daily self-review.",
+        "Practical, step-by-step guides on the things people ask about most: making up missed prayers, how long qaza stays due, the niyyah for salah, daily dhikr, staying consistent with salah and keeping a daily self-review.",
       readGuide: "Read the guide",
       faqHeading: "Frequently asked questions",
       relatedHeading: "More guides",
@@ -588,7 +588,7 @@ export const en = {
       guides: {
         title: "Guides for Daily Worship – Track Your Amaal",
         description:
-          "Practical guides on making up missed prayers, daily dhikr, praying consistently and daily self-review, in English and Urdu.",
+          "Practical guides on making up missed prayers, how long qaza stays due, the niyyah for salah, daily dhikr, praying consistently and daily self-review, in English and Urdu.",
       },
       privacy: {
         title: "Privacy Policy – Track Your Amaal",

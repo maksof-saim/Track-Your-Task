@@ -3,7 +3,7 @@ import type { Guide } from "./types";
 export const qazaNamazGuide: Guide = {
   slug: "qaza-namaz-ka-tareeqa",
   toolPath: "/tools/qaza-calculator",
-  related: ["namaz-ki-pabandi", "daily-muhasaba"],
+  related: ["qaza-namaz-kab-tak", "namaz-ki-niyat", "namaz-ki-pabandi"],
   en: {
     title: "Qaza Namaz: How to Make Up Missed Prayers – Track Your Amaal",
     h1: "Qaza Namaz: How to Make Up Missed Prayers",
