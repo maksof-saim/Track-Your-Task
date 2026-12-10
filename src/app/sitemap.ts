@@ -7,7 +7,7 @@ import { GUIDES } from "@/content/guides";
  * Bump this whenever page content changes so search engines get a stable,
  * truthful last-modified signal instead of a new timestamp on every build.
  */
-const LAST_MODIFIED = new Date("2026-12-08T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-12-10T00:00:00.000Z");
 
 type SitemapPage = {
   path: string;
