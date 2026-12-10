@@ -3,7 +3,7 @@ import type { Guide } from "./types";
 export const namazKiNiyatGuide: Guide = {
   slug: "namaz-ki-niyat",
   toolPath: "/tools/namaz-tracker",
-  related: ["qaza-namaz-ka-tareeqa", "namaz-ki-pabandi", "qaza-namaz-kab-tak"],
+  related: ["qaza-namaz-ka-tareeqa", "namaz-ki-pabandi", "qaza-namaz-kab-tak", "wazu-ka-tareeqa"],
   en: {
     title: "Namaz Ki Niyat: Words, Timing and Common Mistakes – Track Your Amaal",
     h1: "Namaz Ki Niyat: What to Say, When to Say It, and What Is Not Required",
