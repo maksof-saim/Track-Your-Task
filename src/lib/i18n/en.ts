@@ -383,6 +383,65 @@ export const en = {
         "Use Undo if you tapped by mistake, and Reset to start again.",
       ],
       note: "Your count is stored only in your browser on this device, so it is still there when you come back.",
+      sections: [
+        {
+          heading: "What to recite with a tasbeeh counter",
+          bullets: [
+            "After every salah: SubhanAllah 33 times, Alhamdulillah 33 times, and Allahu Akbar 34 times.",
+            "Salawat on the Prophet, peace be upon him, which many people recite 100 times a day.",
+            "Istighfar, asking Allah for forgiveness, commonly 100 times a day.",
+            "Any dhikr your family or teacher recites daily, counted with Any dhikr.",
+          ],
+        },
+        {
+          heading: "Why a digital counter helps",
+          paragraphs: [
+            "A ring or a string of beads is easy to lose, and after a while you start guessing the number. A digital counter shows the exact count, keeps the round and remembers the total when you open the page again.",
+            "You can also set a target. When the round is complete the counter tells you, which is useful for sets of 33, 99 or 100.",
+          ],
+        },
+        {
+          heading: "Counting dhikr with a target",
+          bullets: [
+            "33 for the tasbeeh after salah.",
+            "99 or 100 for a daily istighfar or salawat routine.",
+            "No target if you only want to count freely and stop when you wish.",
+            "Undo a wrong tap, or reset the count to start the round again.",
+          ],
+        },
+      ],
+      faqs: [
+        {
+          question: "What is a tasbeeh counter?",
+          answer:
+            "A tasbeeh counter is a tool that counts how many times you recite a dhikr. This one is digital, so you tap a button instead of moving beads.",
+        },
+        {
+          question: "Is the online tasbeeh counter free?",
+          answer:
+            "Yes. The counter is free and needs no account. Open the page and start counting.",
+        },
+        {
+          question: "Will my count be lost if I close the page?",
+          answer:
+            "No. The count is saved in your browser on this device, so it is still there when you come back to the page.",
+        },
+        {
+          question: "Can I count more than one dhikr?",
+          answer:
+            "Yes. Choose the dhikr from the list before you start, or leave it on Any dhikr and count whatever you are reciting.",
+        },
+        {
+          question: "What does the round counter do?",
+          answer:
+            "When you reach your target the counter marks the round complete and starts a new one, so you can see how many full rounds of 33 or 100 you have finished.",
+        },
+        {
+          question: "Does it work on a phone?",
+          answer:
+            "Yes. The counter works on phones, tablets and computers, and the button is large enough to tap with a thumb.",
+        },
+      ],
     },
     qaza: {
       title: "Qaza Prayer Calculator",
@@ -395,6 +454,62 @@ export const en = {
         "Each remaining day counts as five daily prayers, plus Witr if you include it.",
       ],
       note: "Nothing you enter is sent anywhere. The calculation happens in your browser.",
+      sections: [
+        {
+          heading: "Who owes Qaza prayers",
+          paragraphs: [
+            "Every fard prayer that passed after prayer became obligatory for you, and was not prayed, stays due. In the Hanafi school Witr is owed as well, because it is treated as a necessary prayer. Missed sunnah prayers are not owed as Qaza.",
+          ],
+        },
+        {
+          heading: "How to plan the make-up prayers",
+          bullets: [
+            "Keep today's five prayers first. Qaza is added on top of them, never instead of them.",
+            "Pick a number you can keep every day, for example one day of prayers, and stay with it.",
+            "Record the Qaza you have prayed in the namaz tracker, so the number goes down week by week.",
+            "If a day slips, continue the next day. Do not restart the whole plan.",
+          ],
+        },
+        {
+          heading: "When the estimate will not be exact",
+          paragraphs: [
+            "The count is only as good as the dates you enter. If you do not remember the exact date, enter a date you are sure about, and ask a scholar how to be safe about the rest.",
+            "Some situations, such as long illness, unconsciousness, or bleeding after childbirth, have their own rulings. A calculator cannot settle them. This page gives an estimate to help you plan. It is not a fatwa.",
+          ],
+        },
+      ],
+      faqs: [
+        {
+          question: "How do I know how many Qaza prayers I owe?",
+          answer:
+            "Count the days from the date prayer became obligatory for you to the date you started praying regularly. Each day counts as five fard prayers, plus Witr in the Hanafi school. The calculator does this subtraction for you.",
+        },
+        {
+          question: "Does Qaza include sunnah prayers?",
+          answer:
+            "In the Hanafi school only the missed fard prayers and Witr are owed. The sunnah prayers you missed are not made up as Qaza, and the calculator counts fard prayers and Witr only.",
+        },
+        {
+          question: "Can I pray many Qaza prayers in one day?",
+          answer:
+            "Yes. You may make up as many as you can manage, outside the times when prayer is disliked, such as while the sun is rising, at its highest point, or setting.",
+        },
+        {
+          question: "Can I give fidya instead of praying Qaza?",
+          answer:
+            "Fidya is for a person who cannot pray at all and has no hope of making the prayers up, for example because of lasting illness. If you can still pray, the prayers stay due. Please ask a scholar about your own case.",
+        },
+        {
+          question: "What if I do not remember the date prayer became obligatory for me?",
+          answer:
+            "Use the date you are most sure of, such as the year you reached puberty, and enter it as a full date. If you cannot judge, ask a scholar how to choose so that you do not undercount.",
+        },
+        {
+          question: "Does the calculator save my dates?",
+          answer:
+            "No. Nothing you enter is sent to a server or saved on an account. The estimate is worked out in your browser and disappears when you close the page.",
+        },
+      ],
     },
     namazTracker: {
       h1: "Namaz Tracker Online: Record All Five Daily Prayers",
