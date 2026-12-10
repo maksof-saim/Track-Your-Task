@@ -4,6 +4,7 @@ import { subahShamAzkarGuide } from "./subah-sham-ke-azkar";
 import { dailyMuhasabaGuide } from "./daily-muhasaba";
 import { qazaNamazKabTakGuide } from "./qaza-namaz-kab-tak";
 import { namazKiNiyatGuide } from "./namaz-ki-niyat";
+import { wazuKaTareeqaGuide } from "./wazu-ka-tareeqa";
 import type { Guide } from "./types";
 
 /**
@@ -17,6 +18,7 @@ export const GUIDES: Guide[] = [
   dailyMuhasabaGuide,
   qazaNamazKabTakGuide,
   namazKiNiyatGuide,
+  wazuKaTareeqaGuide,
 ];
 
 export function getGuide(slug: string): Guide | undefined {

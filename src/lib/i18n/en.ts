@@ -615,7 +615,7 @@ export const en = {
       nav: "Guides",
       indexTitle: "Guides for your daily worship",
       indexSubtitle:
-        "Practical, step-by-step guides on the things people ask about most: making up missed prayers, how long qaza stays due, the niyyah for salah, daily dhikr, staying consistent with salah and keeping a daily self-review.",
+        "Practical, step-by-step guides on the things people ask about most: how to make wudu, the niyyah for salah, making up missed prayers, how long qaza stays due, daily dhikr, staying consistent with salah and keeping a daily self-review.",
       readGuide: "Read the guide",
       faqHeading: "Frequently asked questions",
       relatedHeading: "More guides",

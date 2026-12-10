@@ -3,7 +3,7 @@ import type { Guide } from "./types";
 export const namazPabandiGuide: Guide = {
   slug: "namaz-ki-pabandi",
   toolPath: "/tools/namaz-tracker",
-  related: ["qaza-namaz-ka-tareeqa", "namaz-ki-niyat", "daily-muhasaba"],
+  related: ["qaza-namaz-ka-tareeqa", "namaz-ki-niyat", "daily-muhasaba", "wazu-ka-tareeqa"],
   en: {
     title: "Namaz Ki Pabandi: How to Pray Five Times a Day Consistently – Track Your Amaal",
     h1: "Namaz Ki Pabandi: How to Stay Consistent With Five Daily Prayers",
