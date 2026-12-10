@@ -3,7 +3,7 @@ import type { Guide } from "./types";
 export const wazuKaTareeqaGuide: Guide = {
   slug: "wazu-ka-tareeqa",
   toolPath: "/tools/namaz-tracker",
-  related: ["namaz-ki-niyat", "namaz-ki-pabandi", "qaza-namaz-ka-tareeqa"],
+  related: ["namaz-ki-niyat", "namaz-ki-pabandi", "juma-ki-namaz-kitni-rakat"],
   en: {
     title: "Wazu Ka Tareeqa: How to Make Wudu Step by Step – Track Your Amaal",
     h1: "Wazu Ka Tareeqa: How to Make Wudu, Step by Step",
