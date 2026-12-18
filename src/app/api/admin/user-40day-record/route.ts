@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-// 7-day challenge period (both ends inclusive, so the window is 7 days long).
-const CHALLENGE_START = "2026-11-06";
-const CHALLENGE_END = "2026-11-12";
+// 40-day challenge period (both ends inclusive, so the window is 40 days long).
+const CHALLENGE_START = "2026-12-18";
+const CHALLENGE_END = "2027-01-26";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CHALLENGE_DAYS =
   Math.round((Date.parse(CHALLENGE_END) - Date.parse(CHALLENGE_START)) / DAY_MS) + 1;
